@@ -1,0 +1,2955 @@
+<!DOCTYPE html>
+<!-- saved from url=(0031)file:///D:/Khata-New%20(2).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="file:///D:/manifest.webmanifest">
+<meta name="theme-color" content="#1B3B36">
+<link rel="apple-touch-icon" href="file:///D:/icons/icon-192.png">
+<title>Khata — invoices &amp; ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./Khata — invoices &amp; ledger_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --cover: #1B3B36;
+    --cover-dark: #122723;
+    --paper: #F6F1E4;
+    --paper-rule: #DCD2B2;
+    --ink: #2A2118;
+    --ink-soft: #6b5f4d;
+    --brass: #B08D3D;
+    --due: #A6432F;
+    --due-bg: #f3ded9;
+    --paid: #3F6B4C;
+    --paid-bg: #dde8de;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--cover);
+    display:flex;
+    min-height:100vh;
+  }
+  #app{display:flex; width:100%; min-height:100vh;}
+
+  /* spine */
+  .spine{
+    width:120px;
+    flex-shrink:0;
+    background: linear-gradient(180deg, var(--cover), var(--cover-dark));
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    padding: 28px 0;
+    border-right: 5px solid var(--brass);
+  }
+  .spine-title{
+    font-family: var(--serif);
+    color: var(--paper);
+    font-size: 22px;
+    text-align:center;
+    padding: 0 10px 26px;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(246,241,228,0.2);
+    margin: 0 14px 18px;
+  }
+  .tab-btn{
+    background:none;
+    border:none;
+    color: rgba(246,241,228,0.72);
+    font-family: var(--sans);
+    font-size: 14px;
+    text-align:left;
+    padding: 13px 18px;
+    cursor:pointer;
+    border-left: 3px solid transparent;
+    line-height:1.35;
+  }
+  .tab-btn:hover{ color: var(--paper); }
+  .tab-btn.active{
+    background: var(--paper);
+    color: var(--cover-dark);
+    border-left: 3px solid var(--brass);
+    font-weight:600;
+    border-radius: 0 3px 3px 0;
+  }
+  .spine-foot{
+    margin-top:auto;
+    padding: 14px 18px 0;
+    color: rgba(246,241,228,0.55);
+    font-size: 11.5px;
+    line-height:1.5;
+  }
+
+  /* paper area */
+  .paper-wrap{
+    flex:1;
+    background:
+      repeating-linear-gradient(to bottom, transparent, transparent 30px, var(--paper-rule) 31px),
+      var(--paper);
+    padding: 34px 44px 60px;
+    overflow-y:auto;
+  }
+  header.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom: 26px;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  header.top h1{
+    font-family: var(--serif);
+    font-size: 30px;
+    margin: 0 0 3px;
+    font-weight:600;
+  }
+  header.top .tagline{
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-family: var(--serif);
+  }
+  .summary-badge{
+    background: var(--paper);
+    border: 1px solid var(--paper-rule);
+    box-shadow: 2px 3px 0 rgba(42,33,24,0.06);
+    padding: 10px 18px;
+    border-radius: 3px;
+    text-align:right;
+  }
+  .summary-badge .label{ font-size:11.5px; color: var(--ink-soft); }
+  .summary-badge .amount{ font-family: var(--serif); font-size: 22px; font-weight:600; }
+  .summary-badge .amount.due{ color: var(--due); }
+  .summary-badge .amount.clear{ color: var(--paid); }
+
+  h2.section-title{
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--paper-rule);
+  }
+  .card{
+    background: rgba(255,255,255,0.4);
+    border: 1px solid var(--paper-rule);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+  .field-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom: 12px; align-items:flex-end; }
+  .field{ display:flex; flex-direction:column; gap:5px; }
+  .field label{ font-size: 12px; color: var(--ink-soft); }
+  .field input, .field select{
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 8px 10px;
+    border: 1px solid var(--paper-rule);
+    border-radius: 3px;
+    background: #fffdf8;
+    color: var(--ink);
+    min-width: 160px;
+  }
+  .field input:focus, .field select:focus, textarea:focus{
+    outline: 1.5px solid var(--brass);
+    outline-offset: 0;
+  }
+  .hint{ font-size: 11.5px; color: var(--ink-soft); min-height:14px; }
+  .hint.match{ color: var(--paid); }
+
+  button{
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor:pointer;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    padding: 9px 16px;
+  }
+  .btn-primary{ background: var(--cover); color: var(--paper); }
+  .btn-primary:hover{ background: var(--cover-dark); }
+  .btn-primary:disabled{ background:#9aa8a4; cursor:not-allowed; }
+  .btn-ghost{ background: transparent; color: var(--cover); border: 1px solid var(--cover); }
+  .btn-ghost:hover{ background: rgba(27,59,54,0.07); }
+  .btn-ai{ background: var(--brass); color: #fff; }
+  .btn-ai:hover{ background:#93732f; }
+  .btn-ai:disabled{ background:#c9bd97; cursor:not-allowed; }
+  .btn-text{ background:none; border:none; color: var(--due); font-weight:500; padding: 2px 6px; }
+
+  textarea{
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 9px 11px;
+    border: 1px solid var(--paper-rule);
+    border-radius: 3px;
+    background: #fffdf8;
+    width:100%;
+    resize: vertical;
+    min-height: 44px;
+  }
+
+  table{ width:100%; border-collapse: collapse; font-size: 14px; }
+  th{
+    text-align:left;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--paper-rule);
+  }
+  td{ padding: 9px 8px; border-bottom: 1px solid var(--paper-rule); vertical-align:middle; }
+  tr.total-row td{ font-weight:700; border-bottom:none; border-top: 2px solid var(--ink); font-family: var(--serif); font-size:16px; }
+  tr.clickable{ cursor:pointer; }
+  tr.clickable:hover{ background: rgba(176,141,61,0.08); }
+
+  .stamp{
+    display:inline-block;
+    font-family: var(--serif);
+    font-weight:700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 3px 9px;
+    border-radius: 3px;
+    transform: rotate(-4deg);
+    border: 1.5px dashed currentColor;
+  }
+  .stamp.due{ color: var(--due); background: var(--due-bg); }
+  .stamp.paid{ color: var(--paid); background: var(--paid-bg); }
+
+  .empty{ color: var(--ink-soft); font-size: 13.5px; font-style: italic; padding: 10px 2px; }
+  .ai-status{ font-size: 12.5px; margin-top:6px; min-height: 16px; }
+  .ai-status.err{ color: var(--due); }
+  .ai-status.ok{ color: var(--paid); }
+  .back-link{ background:none; border:none; color: var(--cover); font-size:13px; cursor:pointer; padding:0; margin-bottom:14px; text-decoration:underline; }
+  .balance-pos{ color: var(--due); font-weight:600; }
+  .balance-zero{ color: var(--paid); font-weight:600; }
+  .two-col{ display:grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .stock-ok{ color:var(--paid); font-weight:600; }
+  .stock-low{ color:var(--due); font-weight:600; }
+  .stock-na{ color:var(--ink-soft); font-style:italic; }
+  .history-btn{ white-space:nowrap; }
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .settings-grid .full{grid-column:1/-1;}
+  .stock-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-danger{background:var(--due);color:#fff;border:1px solid var(--due);}
+  .btn-danger:hover{background:#8d3525;}
+  .settings-note{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  .backup-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .btn-danger{background:transparent;color:var(--due);border:1px solid var(--due);}
+  .btn-danger:hover{background:var(--due-bg);}
+  .backup-status{font-size:12.5px;margin-top:8px;min-height:16px;}
+  .invoice-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:1px solid #bbb;padding-bottom:10px;margin-bottom:10px;}
+  .invoice-company{text-align:center;flex:1;}
+  .invoice-title{font-family:var(--sans);font-weight:700;letter-spacing:6px;font-size:22px;margin:0 0 5px;}
+  .invoice-original{font-size:10px;font-weight:600;letter-spacing:.7px;margin-bottom:10px;}
+  .invoice-company-name{font-size:11px;font-weight:700;}
+  .invoice-company-detail{font-size:10px;line-height:1.45;color:#333;}
+  .invoice-meta-row{display:flex;justify-content:space-between;gap:20px;font-size:11px;margin:8px 0 14px;}
+  .invoice-total-box{margin-top:10px;font-size:11px;line-height:1.65;}
+  .invoice-footer{margin-top:28px;font-size:11px;line-height:1.7;}
+  .invoice-footer strong{font-size:12px;}
+  .invoice-small-footer{text-align:center;margin-top:20px;font-size:9px;color:#444;}
+  .receipt-a4{width:100%;max-width:794px;margin:0 auto;padding:30px 28px 35px;background:#fff;min-height:1120px;}
+  @media print{ @page{size:A4;margin:0;} body{background:#fff;} .receipt-a4{max-width:none;min-height:0;padding:35px 40px;} }
+  @media (max-width: 720px){ .settings-grid{grid-template-columns:1fr;} .settings-grid .full{grid-column:auto;} }
+  .mini-stat{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
+  @media (max-width: 720px){ .table-scroll{ overflow-x:auto; } .table-scroll table{ min-width:620px; } }
+  .save-banner{
+    background: var(--paid-bg);
+    border: 1px solid var(--paid);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+  #printArea{ position:absolute; left:-9999px; top:0; width:700px; }
+  .receipt{ font-family: var(--serif); color:#111; }
+  .receipt h1{ font-size:22px; margin:0 0 2px; }
+  .receipt .sub{ font-size:12px; color:#555; font-family: var(--sans); margin-bottom:16px; }
+  .receipt-meta{ font-size:13px; margin-bottom:16px; font-family: var(--sans); }
+  .receipt-meta div{ margin-bottom:3px; }
+  .receipt-table{ width:100%; border-collapse:collapse; font-family: var(--sans); font-size:13px; }
+  .receipt-table th, .receipt-table td{ border:1px solid #999; padding:6px 8px; }
+  .receipt-table thead th{ background:#eee; text-align:left; }
+  @media print{
+    body > *:not(#printArea){ display:none !important; }
+    #printArea{ position:static !important; left:0 !important; width:auto !important; }
+  }
+  @media (max-width: 720px){
+    .two-col{ grid-template-columns: 1fr; }
+    .spine{ width: 88px; }
+    .spine-title{ font-size:16px; padding: 0 6px 18px;}
+    .tab-btn{ font-size:12.5px; padding:12px 10px;}
+    .paper-wrap{ padding: 24px 18px 50px; }
+  }
+.big-number{font-family:var(--serif);font-size:25px;font-weight:700;margin-top:5px}.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:var(--wash);font-size:12px;margin:3px}
+.bank-transaction-classified td{background:#eaf7ed !important;}
+.bank-transaction-classified td:first-child{border-left:3px solid #72b982;}
+.bank-transaction-classified:hover td{background:#dff1e3 !important;}
+</style>
+
+
+
+
+<style id="green-home-layout-fix">
+html, body { width:100%; min-width:0; }
+body { background: var(--paper); }
+#appShell {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:100vh;
+}
+#app {
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:100vh;
+}
+.paper-wrap {
+  flex:1 1 auto;
+  width:auto;
+  min-width:0;
+  min-height:100vh;
+  background:
+    repeating-linear-gradient(to bottom, transparent, transparent 30px, var(--paper-rule) 31px),
+    var(--paper);
+}
+</style>
+
+</head>
+<body>
+<div id="authGate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--paper);">
+  <div class="card" style="width:min(460px,100%);box-shadow:0 12px 35px rgba(0,0,0,.10);">
+    <h1 style="font-family:var(--serif);margin:0 0 6px;color:var(--cover);">Khata</h1>
+    <div class="hint" style="margin-bottom:20px;">Private sign-in for your Industrial Products Khata</div>
+    <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="your email"></div>
+    <div class="field" style="margin-top:12px;"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn-primary" id="authSignIn">Sign in</button>
+      <button class="btn-ghost" id="authSignUp">Create account</button>
+    </div>
+    <div id="authStatus" class="ai-status" style="margin-top:12px;"></div>
+    <div class="settings-note" style="margin-top:14px;">Only your signed-in account can read or change your Khata data.</div>
+  </div>
+</div>
+<div id="appShell" style="display: block;">
+<div id="app">
+  <nav class="spine">
+    <div class="spine-title">Khata</div>
+    <button type="button" class="tab-btn active" data-tab="entry">New entry</button>
+    <button type="button" class="tab-btn" data-tab="ledger">Ledger</button>
+    <button type="button" class="tab-btn" data-tab="products">Products &amp; prices</button>
+    <button type="button" class="tab-btn" data-tab="bank">Bank &amp; BRS</button>
+    <button type="button" class="tab-btn" data-tab="settings">Settings</button>
+    <div class="spine-foot">Remembers what<br>each customer<br>pays, per item.</div>
+  </nav>
+  <div class="paper-wrap" id="paperWrap">
+    <header class="top">
+      <div>
+        <h1>Khata</h1>
+        <div class="tagline">who owes what, and at what price</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn-primary" id="installAppBtn" type="button" style="display:none;">📱 Install Khata App</button><button class="btn-ghost" id="logoutBtn" type="button">Log out</button>
+        <div class="summary-badge">
+          <div class="label">Total outstanding</div>
+          <div class="amount due">₹6,880</div>
+        </div>
+      </div>
+    </header>
+  
+  <h2 class="section-title">New entry</h2>
+  
+  
+  <div class="card">
+    <div class="field-row">
+      <div class="field">
+        <label>Customer</label>
+        <input list="custList" id="custInput" value="" placeholder="Type name — existing or new">
+        <datalist id="custList"><option value="Rahul"></option><option value="Sumit"></option><option value="blue sea"></option></datalist>
+      </div>
+      <div class="field">
+        <label>WhatsApp / mobile</label>
+        <input type="tel" id="custMobileInput" value="" placeholder="+91 9876543210">
+      </div>
+    </div>
+    <div class="ai-status" id="custStatus"></div>
+  </div>
+
+  <div class="card">
+    <label style="font-size:13px; color:var(--ink-soft); display:block; margin-bottom:6px;">Add multiple items — paste one per line, works offline</label>
+    <div class="field-row" style="align-items:flex-start;">
+      <textarea id="aiInput" rows="5" placeholder="Examples:
+13mm chain 55 mtrs x 365rs
+D shackle 30 pcs x 95rs
+Belts bag 2 nos x 6000rs
+Araldite 10kg @ 100rs per kg, 10% discount
+3ton x 4mtr - 6 nos x 440rs" style="flex:1; min-width:220px;"></textarea>
+      <button class="btn-ai" id="aiBtn" type="button">Add items</button>
+    </div>
+    <div class="ai-status" id="aiStatus"></div>
+    <p class="hint" style="margin-top:8px;line-height:1.6;">Understands phrases like: <b>55 mtrs x ₹365</b>, <b>30 pcs at ₹95</b>, <b>2 bags rate ₹6,000</b>, <b>₹100 per kg</b>, <b>10% discount</b>, <b>less ₹50</b>, <b>same rate as last invoice</b> (when customer and product history are available). You can write naturally, one item per line.</p>
+  </div>
+
+  <div class="card">
+    <div class="field-row">
+      <div class="field">
+        <label>Product</label>
+        <input list="prodList" id="prodInput" placeholder="Product name">
+        <datalist id="prodList"><option value="Chocolate"></option><option value="wd 40"></option><option value="yellow radium tape eaxh"></option><option value="welding rod 308 2packets"></option><option value="na 250 each"></option><option value="3tonx4mtrs"></option></datalist>
+      </div>
+      <div class="field">
+        <label>Quantity</label>
+        <input type="number" id="qtyInput" min="0.01" step="any" value="1" style="min-width:90px;">
+      </div>
+      <div class="field">
+        <label>Price / unit</label>
+        <input type="number" id="priceInput" min="0" step="any" placeholder="0" style="min-width:110px;">
+      </div>
+      <div class="field">
+        <label>Discount</label>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <select id="discountModeInput" style="min-width:58px;width:58px;"><option value="amount">₹</option><option value="percent">%</option></select>
+          <input type="number" id="discountInput" min="0" step="any" placeholder="0" style="min-width:90px;width:90px;">
+        </div>
+      </div>
+      <button class="btn-ghost" id="addLineBtn">Add line</button>
+    </div>
+    <div class="hint" id="priceHint"></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Discount</th><th>Amount</th><th></th></tr></thead>
+      <tbody>
+        <tr><td colspan="6"><div class="empty">No lines yet — add one above.</div></td></tr>
+      </tbody>
+      
+    </table>
+  </div>
+
+  <div class="field-row" style="align-items:center;">
+    <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer;">
+      <input type="checkbox" id="markPaid" style="min-width:auto;">
+      Received payment now (mark as paid)
+    </label>
+    <button class="btn-primary" id="saveEntryBtn" disabled="">Save entry</button>
+  </div>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script src="./Khata — invoices &amp; ledger_files/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://dlsxwygoylngvtcvnxtr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fnwe7FjrJMf3egYJ9hoX3A_KJh1spEj";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+</script>
+<script>
+/* ---------------- state ---------------- */
+let state = null;
+let ui = { activeTab: 'entry', selectedCustomerId: null };
+let draft = { customerId: '', newCustomerName: '', items: [], markPaid: false };
+let lastSavedInvoiceId = null;
+let editingInvoiceId = null;
+let pendingMatches = [];
+
+const STORAGE_KEY = 'khata_data_v1';
+
+function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function money(n){ return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:2}); }
+function priceKey(custId, prodId){ return custId + '__' + prodId; }
+
+function seedState(){
+  const rahul = { id: uid(), name: 'Rahul' };
+  const sumit = { id: uid(), name: 'Sumit' };
+  const choc = { id: uid(), name: 'Chocolate', createdAt: new Date().toISOString(), openingStock: 0, stockQty: 0 };
+  return {
+    customers: [rahul, sumit],
+    products: [choc],
+    priceMemory: {
+      [priceKey(rahul.id, choc.id)]: 10,
+      [priceKey(sumit.id, choc.id)]: 15
+    },
+    invoices: [],
+    payments: [],
+    stockMoves: [],
+    settings: {
+      companyName: 'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES',
+      mobile: '+91 9696968631',
+      address: '',
+      email: '',
+      ownerName: '',
+      gstin: ''
+    }
+  };
+}
+
+function showAuthGate(message=''){
+  const gate=document.getElementById('authGate'); const shell=document.getElementById('appShell');
+  if(gate) gate.style.display='flex'; if(shell) shell.style.display='none';
+  const st=document.getElementById('authStatus'); if(st && message) st.textContent=message;
+}
+function hideAuthGate(){
+  const gate=document.getElementById('authGate'); const shell=document.getElementById('appShell');
+  if(gate) gate.style.display='none'; if(shell) shell.style.display='block';
+}
+async function cloudLoadState(){
+  if(!currentUser) return null;
+  const {data,error}=await supabaseClient.from('khata_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+  if(error) throw error;
+  return data?.data || null;
+}
+async function cloudSaveState(){
+  if(!currentUser) return;
+  const {error}=await supabaseClient.from('khata_data').upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()});
+  if(error) throw error;
+}
+async function authenticate(){
+  const email=document.getElementById('authEmail')?.value.trim();
+  const password=document.getElementById('authPassword')?.value;
+  const st=document.getElementById('authStatus');
+  if(!email || !password){ if(st) st.textContent='Enter email and password.'; return; }
+  if(st) st.textContent='Please wait…';
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){ if(st) st.textContent=error.message; return; }
+  currentUser=data.user; await startPrivateApp();
+}
+async function createAccount(){
+  const email=document.getElementById('authEmail')?.value.trim();
+  const password=document.getElementById('authPassword')?.value;
+  const st=document.getElementById('authStatus');
+  if(!email || !password){ if(st) st.textContent='Enter email and password.'; return; }
+  if(password.length<6){ if(st) st.textContent='Password must be at least 6 characters.'; return; }
+  if(st) st.textContent='Creating account…';
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error){ if(st) st.textContent=error.message; return; }
+  if(data.user && data.session){ currentUser=data.user; await startPrivateApp(); }
+  else if(st) st.textContent='Account created. Check your email if confirmation is required, then sign in.';
+}
+async function startPrivateApp(){
+  try{
+    const cloud=await cloudLoadState();
+    const local=localStorage.getItem(STORAGE_KEY);
+    if(cloud){
+      state=cloud;
+    } else if(local){
+      state=JSON.parse(local);
+      await cloudSaveState();
+    } else {
+      state=seedState();
+      await cloudSaveState();
+    }
+    normalizeState();
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    hideAuthGate(); render();
+  }catch(e){ console.error(e); showAuthGate('Could not load your private Khata data: '+e.message); }
+}
+function normalizeState(){
+  // Recover safely if an older/local/cloud record contains JSON null.
+  if(!state || typeof state !== 'object' || Array.isArray(state)) state = seedState();
+  if(!Array.isArray(state.products)) state.products=[];
+  if(!Array.isArray(state.customers)) state.customers=[];
+  state.customers = state.customers.filter(c => c && typeof c === 'object');
+  if(!Array.isArray(state.invoices)) state.invoices=[];
+  if(!Array.isArray(state.payments)) state.payments=[]; if(!state.priceMemory) state.priceMemory={}; if(!state.stockMoves) state.stockMoves=[];
+  if(!Array.isArray(state.bankAccounts)) state.bankAccounts=[]; if(!Array.isArray(state.bankTransactions)) state.bankTransactions=[]; if(!Array.isArray(state.bankImports)) state.bankImports=[];
+  if(!state.products) state.products=[]; if(!state.settings) state.settings={}; if(!state.customers) state.customers=[];
+  state.customers.forEach(c=>{ if(typeof c.mobile!=='string') c.mobile=''; if(typeof c.address!=='string') c.address=''; if(typeof c.email!=='string') c.email=''; if(typeof c.gstin!=='string') c.gstin=''; });
+  state.settings=Object.assign({companyName:'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES',mobile:'+91 9696968631',address:'',email:'',ownerName:'',gstin:''},state.settings);
+  if(!Array.isArray(state.companyProfiles) || !state.companyProfiles.length){
+    state.companyProfiles=[{id:'company-default', ...state.settings}];
+    state.activeCompanyId='company-default';
+  } else {
+    if(!state.activeCompanyId || !state.companyProfiles.some(c=>c.id===state.activeCompanyId)){
+      state.activeCompanyId=state.companyProfiles[0].id;
+    }
+    const active=state.companyProfiles.find(c=>c.id===state.activeCompanyId);
+    if(active) state.settings=Object.assign({},active);
+  }
+
+  state.products.forEach(p=>{if(!p.createdAt)p.createdAt=new Date().toISOString();if(typeof p.stockQty!=='number')p.stockQty=0;if(typeof p.openingStock!=='number')p.openingStock=0;});
+  (state.invoices||[]).forEach(i=>(i.items||[]).forEach(it=>{if(typeof it.discount!=='number')it.discount=0; if(!it.discountMode) it.discountMode='amount';}));
+}
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+      if(!state.payments) state.payments = [];
+      if(!state.priceMemory) state.priceMemory = {};
+      if(!state.stockMoves) state.stockMoves = [];
+      if(!state.products) state.products = [];
+      if(!state.settings) state.settings = {};
+      if(!state.customers) state.customers = [];
+      state.customers.forEach(c=>{ if(typeof c.mobile!=='string') c.mobile=''; if(typeof c.address!=='string') c.address=''; if(typeof c.email!=='string') c.email=''; if(typeof c.gstin!=='string') c.gstin=''; });
+      state.settings = Object.assign({
+        companyName: 'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES',
+        mobile: '+91 9696968631',
+        address: '', email: '', ownerName: '', gstin: ''
+      }, state.settings);
+      // Migrate older products into inventory-aware records without inventing stock.
+      state.products.forEach(p=>{
+        if(!p.createdAt) {
+          const firstInv = (state.invoices||[])
+            .filter(i=>(i.items||[]).some(it=>it.productId===p.id))
+            .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+          p.createdAt = firstInv ? firstInv.date : new Date().toISOString();
+        }
+        if(typeof p.stockQty !== 'number') p.stockQty = 0;
+        if(typeof p.openingStock !== 'number') p.openingStock = 0;
+      });
+      // Ensure every old invoice item has a discount field.
+      (state.invoices||[]).forEach(i=>(i.items||[]).forEach(it=>{ if(typeof it.discount !== 'number') it.discount=0; if(!it.discountMode) it.discountMode='amount'; }));
+      return;
+    }
+  }catch(e){ console.error('local storage read failed', e); }
+  state = seedState();
+  await saveState();
+}
+
+async function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if(currentUser) await cloudSaveState();
+  }catch(e){ console.error('save failed', e); const st=document.getElementById('authStatus'); if(st) st.textContent='Saved locally, but cloud sync failed: '+e.message; }
+}
+
+/* ---------------- lookups ---------------- */
+function findCustomerByName(name){
+  const n = (name||'').trim().toLowerCase();
+  return state.customers.find(c => c.name.toLowerCase() === n);
+}
+function findProductByName(name){
+  const n = (name||'').trim().toLowerCase();
+  return state.products.find(p => p.name.toLowerCase() === n);
+}
+function getOrCreateCustomer(name, mobile=''){
+  let c = findCustomerByName(name);
+  if(!c){ c = { id: uid(), name: name.trim(), mobile: (mobile||'').trim(), address:'', email:'', gstin:'' }; state.customers.push(c); }
+  else if(mobile && mobile.trim()) c.mobile = mobile.trim();
+  return c;
+}
+function getOrCreateProduct(name, openingStock=0, forceNew=false){
+  let p = forceNew ? null : (normalizedProductMatch(name) || findProductByName(name));
+  if(!p){
+    const stock = Number(openingStock)||0;
+    p = { id: uid(), name: name.trim(), createdAt: todayISO(), openingStock: stock, stockQty: stock };
+    state.products.push(p);
+    if(stock) state.stockMoves.push({id:uid(), productId:p.id, date:p.createdAt, type:'stock-in', qty:stock, note:'Opening stock'});
+  }
+  return p;
+}
+function lastPrice(custId, prodId){
+  const v = state.priceMemory[priceKey(custId, prodId)];
+  return (v === undefined) ? null : v;
+}
+function customerBalance(custId){
+  const billed = state.invoices.filter(i=>i.customerId===custId).reduce((s,i)=>s+i.total,0);
+  const paid = state.payments.filter(p=>p.customerId===custId).reduce((s,p)=>s+p.amount,0);
+  return billed - paid;
+}
+function totalOutstanding(){
+  return state.customers.reduce((s,c)=>s + Math.max(0, customerBalance(c.id)), 0);
+}
+
+/* ---------------- matching & parsing ---------------- */
+function tokenize(name){
+  return (name||'').toLowerCase()
+    .replace(/[×x]/g,' ')
+    .replace(/[^a-z0-9]+/g,' ')
+    .split(' ')
+    .filter(t=>t.length>=2);
+}
+
+// Creates a comparison key so harmless differences such as
+// "3tonx4mtrs", "3 ton x 4 mtr" and "3ton x 4mtr" can be recognised.
+function canonicalProductKey(name){
+  return tokenize(name).map(t=>{
+    const unitAliases = {
+      mtrs:'mtr', metres:'mtr', meter:'mtr', meters:'mtr',
+      tons:'ton', tonn:'ton', nos:'no', pcs:'pc', pieces:'pc'
+    };
+    if(unitAliases[t]) return unitAliases[t];
+    if(t.length>3 && t.endsWith('s')) return t.slice(0,-1);
+    return t;
+  }).join(' ');
+}
+
+function normalizedProductMatch(name){
+  const key = canonicalProductKey(name);
+  if(!key) return null;
+  return state.products.find(p => canonicalProductKey(p.name) === key) || null;
+}
+
+// Finds inventory items with a similar name. Normalised matches are preferred,
+// while genuinely fuzzy matches are shown to the user for confirmation.
+function fuzzyMatches(name){
+  const targetTokens = new Set(tokenize(name).map(t=>{
+    if(t.length>3 && t.endsWith('s')) return t.slice(0,-1);
+    return t;
+  }));
+  if(!targetTokens.size) return [];
+  const results = [];
+  state.products.forEach(p=>{
+    if(canonicalProductKey(p.name) === canonicalProductKey(name)) return;
+    const ptoks = tokenize(p.name).map(t=>t.length>3 && t.endsWith('s') ? t.slice(0,-1) : t);
+    if(!ptoks.length) return;
+    const overlap = ptoks.filter(t=>targetTokens.has(t)).length;
+    const score = overlap / Math.min(targetTokens.size, ptoks.length);
+    if(overlap >= 1 && score >= 0.5) results.push({ product: p, score });
+  });
+  results.sort((a,b)=>b.score-a.score);
+  return results.slice(0,3);
+}
+
+function productPriceSummary(prodId){
+  const out = [];
+  Object.keys(state.priceMemory).forEach(key=>{
+    const idx = key.lastIndexOf('__');
+    const custId = key.slice(0, idx), pId = key.slice(idx+2);
+    if(pId === prodId){
+      const c = state.customers.find(x=>x.id===custId);
+      out.push({ customerName: c ? c.name : 'unknown', price: state.priceMemory[key] });
+    }
+  });
+  return out;
+}
+
+// Full price history for a customer + product, newest first.
+// Derived from invoices, so existing invoices are included automatically.
+function productPriceHistory(custId, prodId){
+  const out = [];
+  state.invoices.forEach(inv=>{
+    if(inv.customerId !== custId) return;
+    inv.items.forEach(it=>{
+      if(it.productId === prodId){
+        out.push({ date: inv.date, price: Number(it.price)||0, invoiceId: inv.id });
+      }
+    });
+  });
+  out.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return out;
+}
+
+// Parses one line like "3ton x 4mtr- 6 nos x 440rs" into { name, qty, price }.
+function parseItemLine(line){
+  let working = String(line || '').trim();
+  if(!working) return null;
+
+  let qty = 1, price = null, discount = 0, discountMode = 'amount';
+
+  // Discount phrases used in day-to-day billing: "10% discount", "less 10%",
+  // "discount 50 rupees", "₹50 less" and "50rs discount".
+  const percentMatch = working.match(/(?:less\s*)?(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:discount|disc|off)?/i);
+  if(percentMatch){
+    discount = Number(percentMatch[1]);
+    discountMode = 'percent';
+    working = working.replace(percentMatch[0], ' ');
+  } else {
+    const fixedMatch = working.match(/(?:discount|disc|less)\s*(?:of\s*)?(?:₹|rs\.?|rupees?|inr)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|₹)?/i)
+      || working.match(/(?:₹|rs\.?|rupees?|inr)\s*(\d+(?:\.\d+)?)\s*(?:discount|disc|less)/i);
+    if(fixedMatch){
+      discount = Number(fixedMatch[1]);
+      working = working.replace(fixedMatch[0], ' ');
+    }
+  }
+
+  // Most common compact format in this business: "4x16 csk screw 50 x 8".
+  // The first x belongs to the product size; the LAST trailing "qty x rate"
+  // pair is the invoice quantity and unit price. Detect it before dimensions.
+  const trailingQtyRate = working.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*[x×]\s*(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)(?:\s*(?:₹|rs\.?|rupees?|inr))?\s*$/i);
+  if(trailingQtyRate){
+    qty = Number(trailingQtyRate[1]);
+    price = Number(trailingQtyRate[2]);
+    working = working.slice(0, trailingQtyRate.index).trim();
+  }
+
+  // Common billing words and shorthand. Keep product dimensions such as 3 ton x 4 mtr.
+  // Piece/bag/coil counts are invoice quantity. A meter count is quantity when followed
+  // by a rate, while kg in "10kg at 100 per kg" is pack weight, not invoice quantity.
+  if(!trailingQtyRate){
+  const countMatch = working.match(/(\d+(?:\.\d+)?)\s*(nos?\.?|pcs?\.?|pieces?|qty\.?|bags?|boxes?|coils?|rolls?|sets?|packets?|pkts?|drums?)\b/i);
+  if(countMatch){
+    qty = Number(countMatch[1]);
+    working = working.slice(0,countMatch.index) + ' ' + working.slice(countMatch.index+countMatch[0].length);
+  } else {
+    const meterMatch = working.match(/(\d+(?:\.\d+)?)\s*(?:mtrs?|meters?|metres?)\b(?=.*(?:@|\bx\s*(?:₹|rs\.?\s*)?\d|\bat\s*(?:₹|rs\.?\s*)?\d|\brate\s*(?:is\s*)?(?:₹|rs\.?\s*)?\d))/i);
+    if(meterMatch){
+      qty = Number(meterMatch[1]);
+      working = working.slice(0,meterMatch.index) + ' ' + working.slice(meterMatch.index+meterMatch[0].length);
+    } else {
+      const compactQty = working.match(/(?:^|[,;]\s*)(\d+(?:\.\d+)?)\s*[x×]\s*(?=(?:₹|rs\.?|rupees?|inr)?\s*\d)/i);
+      if(compactQty){
+        qty = Number(compactQty[1]);
+        working = working.slice(0,compactQty.index) + ' ' + working.slice(compactQty.index+compactQty[0].length).replace(/^\s*/, '');
+      }
+    }
+  }
+  }
+
+  // Rate phrases: "x 365", "@ ₹365", "at 365 per mtr", "100rs/kg",
+  // "6000 each", and "rate 6000". A bare trailing number is also accepted
+  // after an explicit quantity, e.g. "D shackle 30 pcs 95".
+  const ratePatterns = [
+    // Put per-unit rates first so "@100rs per kg" captures the kg basis.
+    /(?:@|\bx\s*|×\s*|\bat\s+|\brate\s*(?:is\s*)?)?(?:₹|rs\.?|rupees?|inr)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr)?\s*(?:per|\/)\s*(kg|kgs|g|gram|grams|mtr|mtrs|meter|metre|meters|ton|tonne|nos?\.?|pcs?\.?|pieces?)\b/i,
+    // Anchor explicit x/@/at/rate values to the END of the line. Without
+    // this anchor, a dimension such as "3 ton x 4 mtr - 6 nos x 440rs"
+    // can be misread as a rate of 4 instead of 440.
+    /(?:@|\bx\s*|×\s*|\bat\s+|\brate\s*(?:is\s*)?)(?:₹|rs\.?|rupees?|inr)?\s*(\d+(?:\.\d+)?)(?:\s*(?:₹|rs\.?|rupees?|inr|each))?\s*$/i,
+    /(?:^|\s)(\d+(?:\.\d+)?)\s*(?:each)\s*$/i
+  ];
+  let priceMatch = null;
+  if(!trailingQtyRate){
+    for(const pattern of ratePatterns){
+      const m = working.match(pattern);
+      if(m){ priceMatch=m; break; }
+    }
+  }
+  if(priceMatch){
+    price = Number(priceMatch[1]);
+    const basis = (priceMatch[2] || '').toLowerCase().replace(/s$/,'');
+    working = working.slice(0,priceMatch.index) + ' ' + working.slice(priceMatch.index+priceMatch[0].length);
+
+    // If the user says a pack size and a per-weight/per-length rate, calculate
+    // the pack's unit price. Example: "Araldite 10kgs @100 per kg" = ₹1,000.
+    const unitGroups = {
+      kg:['kg','kgs'], g:['g','gram','grams'],
+      mtr:['mtr','mtrs','meter','metre','meters'], ton:['ton','tonne']
+    };
+    const group = Object.keys(unitGroups).find(k=>unitGroups[k].includes(basis));
+    if(group){
+      const aliases = unitGroups[group].join('|');
+      const packMatch = working.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:'+aliases+')\\b','i'));
+      if(packMatch){
+        let packQty=Number(packMatch[1]);
+        if(group==='g') packQty=packQty/1000;
+        price=price*packQty;
+      }
+    }
+  } else {
+    // Last-resort shorthand: "2 bags 6000" or "30 pcs 95".
+    const trailingRate = working.match(/\s+(\d+(?:\.\d+)?)\s*$/);
+    if(trailingRate && qty!==1){
+      price=Number(trailingRate[1]);
+      working=working.slice(0,trailingRate.index);
+    }
+  }
+
+  let name = working
+    .replace(/\b(?:per|\/)\s*(?:kg|kgs|g|gram|grams|mtr|mtrs|meter|metre|meters|ton|tonne|nos?\.?|pcs?\.?|pieces?)\b/gi,' ')
+    .replace(/\bsame\s+(?:rate|price)\s+(?:as\s+)?(?:last\s+time|last\s+invoice)\b/gi,' ')
+    .replace(/\bsame\s+as\s+last\s+time\b/gi,' ')
+    .replace(/\b(?:discount|disc|off|less|rate|each)\b/gi,' ')
+    .replace(/[\s,;:-]+$/g,'')
+    .replace(/[x×]+$/i,'')
+    .replace(/^[\s,;:-]+/g,'')
+    .replace(/\s{2,}/g,' ')
+    .trim();
+
+  if(!name) return null;
+  return { name, qty, price, discount, discountMode };
+}
+
+// Builds a draft line item, resolving price from memory and attaching a
+// human-readable reference note (previous price / similar inventory items).
+function buildDraftItem(rawName, qty, price, cust, matchedProduct=null, extraNote='', discount=0, forceNew=false, discountMode='amount'){
+  const name = (rawName||'').trim();
+  if(!name) return null;
+  const exact = matchedProduct || (!forceNew ? (normalizedProductMatch(name) || findProductByName(name)) : null);
+  let note = extraNote || '';
+
+  if(exact){
+    if(cust){
+      const lp = lastPrice(cust.id, exact.id);
+      if((price === null || price === undefined) && lp !== null) price = lp;
+      if(lp !== null && !note) note = `Was ${money(lp)} to ${cust.name} last time`;
+    }
+  } else {
+    const matches = fuzzyMatches(name);
+    if(matches.length){
+      const parts = matches.map(m=>m.product.name).join(', ');
+      note = `Possible inventory match: ${parts}`;
+    } else {
+      note = 'New item — will be added to inventory.';
+    }
+  }
+
+  if(price === null || price === undefined || price === ''){
+    price = 0;
+    note = note ? note + ' · price not stated, check this' : 'Price not stated — please check';
+  }
+
+  return {
+    productId: exact ? exact.id : null,
+    productName: exact ? exact.name : name,
+    qty: Number(qty) || 1,
+    price: Number(price),
+    discount: Math.max(0, Number(discount)||0),
+    discountMode: discountMode==='percent' ? 'percent' : 'amount',
+    note
+  };
+}
+
+function findMatchCandidate(name){
+  const normalized = normalizedProductMatch(name);
+  if(normalized) return { product: normalized, type:'normalized' };
+  const fuzzy = fuzzyMatches(name);
+  if(fuzzy.length) return { product: fuzzy[0].product, type:'fuzzy', score:fuzzy[0].score };
+  return null;
+}
+
+function queueMatch(rawName, qty, price, cust, candidate, source='manual', discount=0, discountMode='amount'){
+  pendingMatches.push({ rawName, qty, price, discount, discountMode, custId:cust?.id || '', candidateProductId:candidate.product.id, source });
+}
+
+function confirmPendingMatch(useExisting){
+  const pending = pendingMatches.shift();
+  if(!pending) return;
+  const cust = pending.custId ? state.customers.find(c=>c.id===pending.custId) : null;
+  const product = state.products.find(p=>p.id===pending.candidateProductId);
+  if(useExisting && product){
+    draft.items.push(buildDraftItem(pending.rawName, pending.qty, pending.price, cust, product,
+      `Using existing inventory: ${product.name}`, pending.discount, false, pending.discountMode));
+  } else {
+    draft.items.push(buildDraftItem(pending.rawName, pending.qty, pending.price, cust, null,
+      'New inventory item — user chose to keep this name', pending.discount, true, pending.discountMode));
+  }
+  render();
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  try{
+    if(!state || typeof state !== 'object' || Array.isArray(state) || !Array.isArray(state.customers)) normalizeState();
+    if(!Array.isArray(state.customers)) state.customers=[];
+    state.customers = state.customers.filter(c => c && typeof c === 'object');
+    document.querySelectorAll('.tab-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.tab === ui.activeTab);
+    });
+    const el = document.getElementById('paperWrap');
+    el.innerHTML = header() + (
+      ui.activeTab === 'entry' ? renderEntry() :
+      ui.activeTab === 'ledger' ? renderLedger() :
+      ui.activeTab === 'products' ? renderProducts() :
+      ui.activeTab === 'bank' ? renderBank() :
+      renderSettings()
+    );
+    attachHandlers();
+  }catch(err){
+    console.error('render failed', err);
+    const el = document.getElementById('paperWrap');
+    if(el) el.innerHTML = `<div class="card"><strong>Something went wrong showing this screen.</strong><div class="hint" style="margin-top:8px;">${escapeHtml(err.message)}</div></div>`;
+  }
+}
+
+function header(){
+  const out = totalOutstanding();
+  return `
+    <header class="top">
+      <div>
+        <h1>Khata</h1>
+        <div class="tagline">who owes what, and at what price</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn-primary" id="installAppBtn" type="button" style="display:none;">📱 Install Khata App</button><button class="btn-ghost" id="logoutBtn" type="button">Log out</button>
+        <div class="summary-badge">
+          <div class="label">Total outstanding</div>
+          <div class="amount ${out>0?'due':'clear'}">${money(out)}</div>
+        </div>
+      </div>
+    </header>
+  `;
+}
+
+function discountAmount(item){
+  const price=Math.max(0,Number(item?.price)||0);
+  const d=Math.max(0,Number(item?.discount)||0);
+  return item?.discountMode==='percent' ? price*Math.min(100,d)/100 : Math.min(price,d);
+}
+function discountLabel(item){
+  const d=Math.max(0,Number(item?.discount)||0);
+  if(!d) return '';
+  return item?.discountMode==='percent' ? `Discount ${d}% (${money(discountAmount(item))}) / unit` : `Discount ${money(d)} / unit`;
+}
+
+/* ---- entry tab ---- */
+function renderEntry(){
+  const custOptions = state.customers.map(c=>`<option value="${escapeHtml(c.name)}">`).join('');
+  const prodOptions = state.products.map(p=>`<option value="${escapeHtml(p.name)}">`).join('');
+
+  const draftCustName = draft.customerId
+    ? state.customers.find(c=>c.id===draft.customerId)?.name
+    : draft.newCustomerName;
+
+  const itemsRows = draft.items.map((it, idx) => `
+    <tr>
+      <td>${escapeHtml(it.productName)}${it.note ? `<div class="hint" style="margin-top:2px;">${escapeHtml(it.note)}</div>` : ''}</td>
+      <td><input class="draft-edit-input" data-edit-item="${idx}" data-edit-field="qty" type="number" min="0.01" step="any" value="${it.qty}" style="width:90px;"></td>
+      <td><input class="draft-edit-input" data-edit-item="${idx}" data-edit-field="price" type="number" min="0" step="any" value="${it.price}" style="width:110px;"></td>
+      <td><div style="display:flex;gap:4px;align-items:center;">
+        <select class="draft-edit-input" data-edit-item="${idx}" data-edit-field="discountMode" style="width:72px;"><option value="amount" ${(it.discountMode||'amount')==='amount'?'selected':''}>₹</option><option value="percent" ${(it.discountMode||'amount')==='percent'?'selected':''}>%</option></select>
+        <input class="draft-edit-input" data-edit-item="${idx}" data-edit-field="discount" type="number" min="0" step="any" value="${it.discount||0}" style="width:90px;">
+      </div></td>
+      <td>${money(it.qty*Math.max(0,it.price-discountAmount(it)))}</td>
+      <td><button class="btn-text" data-remove-item="${idx}">remove</button></td>
+    </tr>
+  `).join('');
+  const total = draft.items.reduce((s,it)=>s+it.qty*Math.max(0,it.price-discountAmount(it)),0);
+
+  const savedBanner = lastSavedInvoiceId ? `
+    <div class="save-banner">
+      <span>Entry saved.</span>
+      <button class="btn-ghost" id="downloadLastInvoiceBtn">Download invoice (PDF)</button><button class="btn-primary" id="whatsappLastInvoiceBtn">WhatsApp invoice</button>
+    </div>` : '';
+
+  const matchBanner = pendingMatches.length ? (() => {
+    const m = pendingMatches[0];
+    const product = state.products.find(p=>p.id===m.candidateProductId);
+    const customer = m.custId ? state.customers.find(c=>c.id===m.custId) : null;
+    return `
+      <div class="save-banner" style="background:#fff8df; border-color:var(--brass);">
+        <div>
+          <strong>Inventory match found</strong><br>
+          <span class="hint">You entered “${escapeHtml(m.rawName)}”</span><br>
+          <span>Existing item: <strong>${escapeHtml(product ? product.name : 'Unknown')}</strong></span>
+          ${customer ? `<br><span class="hint">Customer: ${escapeHtml(customer.name)}</span>` : ''}
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" id="useExistingMatchBtn">Yes, use existing</button>
+          <button class="btn-ghost" id="keepNewMatchBtn">No, create new</button>
+        </div>
+      </div>`;
+  })() : '';
+
+  return `
+  <h2 class="section-title">${editingInvoiceId ? 'Edit invoice' : 'New entry'}</h2>
+  ${editingInvoiceId ? `<div class="save-banner" style="background:#eef7ff;border-color:#7aa7d9;"><span>Editing invoice <strong>#${escapeHtml(editingInvoiceId.slice(-6).toUpperCase())}</strong></span><button class="btn-ghost" id="cancelEditBtn">Cancel edit</button></div>` : savedBanner}
+  ${matchBanner}
+  <div class="card">
+    <div class="field-row">
+      <div class="field">
+        <label>Customer</label>
+        <input list="custList" id="custInput" value="${escapeHtml(draftCustName||'')}" placeholder="Type name — existing or new">
+        <datalist id="custList">${custOptions}</datalist>
+      </div>
+      <div class="field">
+        <label>WhatsApp / mobile</label>
+        <input type="tel" id="custMobileInput" value="${escapeHtml(draft.customerId ? (state.customers.find(c=>c.id===draft.customerId)?.mobile||'') : '')}" placeholder="+91 9876543210">
+      </div>
+    </div>
+    <div class="ai-status" id="custStatus"></div>
+  </div>
+
+  <div class="card">
+    <label style="font-size:13px; color:var(--ink-soft); display:block; margin-bottom:6px;">Add multiple items — paste one per line, works offline</label>
+    <div class="field-row" style="align-items:flex-start;">
+      <textarea id="aiInput" rows="5" placeholder="Examples:
+13mm chain 55 mtrs x 365rs
+D shackle 30 pcs x 95rs
+Belts bag 2 nos x 6000rs
+Araldite 10kg @ 100rs per kg, 10% discount
+3ton x 4mtr - 6 nos x 440rs" style="flex:1; min-width:220px;"></textarea>
+      <button class="btn-ai" id="aiBtn" type="button">Add items</button>
+    </div>
+    <div class="ai-status" id="aiStatus"></div>
+    <p class="hint" style="margin-top:8px;line-height:1.6;">Understands phrases like: <b>55 mtrs x ₹365</b>, <b>30 pcs at ₹95</b>, <b>2 bags rate ₹6,000</b>, <b>₹100 per kg</b>, <b>10% discount</b>, <b>less ₹50</b>, <b>same rate as last invoice</b> (when customer and product history are available). You can write naturally, one item per line.</p>
+  </div>
+
+  <div class="card">
+    <div class="field-row">
+      <div class="field">
+        <label>Product</label>
+        <input list="prodList" id="prodInput" placeholder="Product name">
+        <datalist id="prodList">${prodOptions}</datalist>
+      </div>
+      <div class="field">
+        <label>Quantity</label>
+        <input type="number" id="qtyInput" min="0.01" step="any" value="1" style="min-width:90px;">
+      </div>
+      <div class="field">
+        <label>Price / unit</label>
+        <input type="number" id="priceInput" min="0" step="any" placeholder="0" style="min-width:110px;">
+      </div>
+      <div class="field">
+        <label>Discount</label>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <select id="discountModeInput" style="min-width:58px;width:58px;"><option value="amount">₹</option><option value="percent">%</option></select>
+          <input type="number" id="discountInput" min="0" step="any" placeholder="0" style="min-width:90px;width:90px;">
+        </div>
+      </div>
+      <button class="btn-ghost" id="addLineBtn">Add line</button>
+    </div>
+    <div class="hint" id="priceHint"></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Discount</th><th>Amount</th><th></th></tr></thead>
+      <tbody>
+        ${itemsRows || `<tr><td colspan="6"><div class="empty">No lines yet — add one above.</div></td></tr>`}
+      </tbody>
+      ${draft.items.length ? `<tfoot><tr class="total-row"><td colspan="4">Total</td><td colspan="2">${money(total)}</td></tr></tfoot>` : ''}
+    </table>
+  </div>
+
+  <div class="field-row" style="align-items:center;">
+    <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer;">
+      <input type="checkbox" id="markPaid" ${draft.markPaid?'checked':''} style="min-width:auto;">
+      Received payment now (mark as paid)
+    </label>
+    <button class="btn-primary" id="saveEntryBtn" ${(!draftCustName || !draft.items.length) ? 'disabled':''}>${editingInvoiceId ? 'Save changes' : 'Save entry'}</button>
+  </div>
+  `;
+}
+
+/* ---- ledger tab ---- */
+function renderLedger(){
+  if(ui.selectedCustomerId){
+    return renderCustomerLedger(ui.selectedCustomerId);
+  }
+  const rows = (Array.isArray(state?.customers)?state.customers:[]).filter(c=>c && typeof c==='object').map(c=>{
+    const bal = customerBalance(c.id);
+    const custInvoices = state.invoices.filter(i=>i.customerId===c.id);
+    const custPayments = state.payments.filter(p=>p.customerId===c.id);
+    const txCount = custInvoices.length + custPayments.length;
+    const lastDates = [...custInvoices, ...custPayments].map(x=>new Date(x.date)).sort((a,b)=>b-a);
+    const lastDate = lastDates.length ? formatDate(lastDates[0]) : '—';
+    return `<tr class="clickable" data-open-customer="${c.id}">
+      <td>${escapeHtml(c.name)}</td>
+      <td>${txCount ? `${txCount} entr${txCount===1?'y':'ies'}` : '<span class="empty">none yet</span>'}</td>
+      <td>${lastDate}</td>
+      <td class="${bal>0?'balance-pos':'balance-zero'}">${bal>0 ? money(bal)+' due' : (bal<0 ? money(-bal)+' advance' : 'settled')}</td>
+      <td style="color:var(--ink-soft);">view →</td>
+    </tr>`;
+  }).join('');
+  return `
+    <h2 class="section-title">Ledger</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Customer</th><th>Entries</th><th>Last activity</th><th>Balance</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="5"><div class="empty">No customers yet — add one from New entry.</div></td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildLedgerEntries(custId){
+  const entries = [];
+  state.invoices.filter(i=>i.customerId===custId).forEach(i=>{
+    entries.push({ date: i.date, type: 'invoice', refId: i.id, label: i.items.map(it=>`${it.qty}× ${it.productName}`).join(', '), amount: i.total });
+  });
+  state.payments.filter(p=>p.customerId===custId).forEach(p=>{
+    entries.push({ date: p.date, type: 'payment', refId: p.id, label: p.note || 'Payment received', amount: -p.amount });
+  });
+  entries.sort((a,b)=> new Date(a.date) - new Date(b.date));
+  return entries;
+}
+
+function renderCustomerLedger(custId){
+  const cust = state.customers.find(c=>c.id===custId);
+  if(!cust){ ui.selectedCustomerId = null; return renderLedger(); }
+
+  const entries = buildLedgerEntries(custId);
+
+  let running = 0;
+  const rows = entries.map(e=>{
+    running += e.amount;
+    return `<tr>
+      <td>${formatDate(e.date)}</td>
+      <td>${escapeHtml(e.label)}</td>
+      <td>${e.type==='invoice' ? money(e.amount) : ''}</td>
+      <td>${e.type==='payment' ? money(-e.amount) : ''}</td>
+      <td>${money(running)}</td>
+      <td>${e.type==='invoice' ? `<button class="btn-text" style="color:var(--cover);" data-edit-invoice="${e.refId}">Edit</button> <button class="btn-text" style="color:var(--cover);" data-print-invoice="${e.refId}">PDF</button> <button class="btn-text" style="color:var(--cover);" data-whatsapp-invoice="${e.refId}">WhatsApp</button> <button class="btn-text" style="color:#b42318;" data-delete-invoice="${e.refId}">Delete</button>` : `<button class="btn-text" style="color:var(--cover);" data-edit-payment="${e.refId}">Edit</button> <button class="btn-text" style="color:#b42318;" data-delete-payment="${e.refId}">Delete</button>`}</td>
+    </tr>`;
+  }).join('');
+
+  const bal = customerBalance(custId);
+
+  return `
+    <button class="back-link" id="backToLedger">← all customers</button>
+    <div class="field-row" style="justify-content:space-between; align-items:center;">
+      <h2 class="section-title" style="border:none; margin:0; padding:0;">${escapeHtml(cust.name)}</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn-ghost" id="editCustomerBtn" data-cust="${custId}">Edit customer</button>
+        <button class="btn-ghost" id="printLedgerBtn" data-cust="${custId}">Download ledger (PDF)</button>
+        <button class="btn-primary" id="whatsappLedgerBtn" data-cust="${custId}">WhatsApp ledger</button>
+      </div>
+    </div>
+    <div class="card" id="customerEditCard" style="display:none;">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:12px;">Edit customer details</div>
+      <div class="settings-grid">
+        <div class="field"><label>Customer name</label><input id="editCustName" value="${escapeHtml(cust.name||'')}"></div>
+        <div class="field"><label>Phone / WhatsApp</label><input id="editCustMobile" type="tel" value="${escapeHtml(cust.mobile||'')}"></div>
+        <div class="field full"><label>Address</label><textarea id="editCustAddress" rows="3">${escapeHtml(cust.address||'')}</textarea></div>
+        <div class="field"><label>Email ID</label><input id="editCustEmail" type="email" value="${escapeHtml(cust.email||'')}"></div>
+        <div class="field"><label>GSTIN</label><input id="editCustGstin" value="${escapeHtml(cust.gstin||'')}"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="btn-primary" id="saveCustomerEditBtn" data-cust="${custId}">Save customer</button>
+        <button class="btn-ghost" id="cancelCustomerEditBtn">Cancel</button>
+      </div>
+      <div class="ai-status" id="customerEditStatus"></div>
+    </div>
+    <div class="card">
+      <div style="margin-bottom:12px; font-size:14px;">
+        Current balance:
+        <span class="${bal>0?'balance-pos':'balance-zero'}">${bal>0 ? money(bal)+' due' : (bal<0 ? money(-bal)+' in advance' : 'settled')}</span>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Detail</th><th>Billed</th><th>Received</th><th>Balance</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="6"><div class="empty">No transactions yet.</div></td></tr>`}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="field-row">
+        <div class="field">
+          <label>Payment amount</label>
+          <input type="number" id="payAmount" min="0" step="any" style="min-width:120px;">
+        </div>
+        <div class="field">
+          <label>Note (optional)</label>
+          <input type="text" id="payNote" placeholder="e.g. cash, UPI">
+        </div>
+        <button class="btn-primary" id="recordPaymentBtn" data-cust="${custId}">Record payment</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ---- products tab ---- */
+function productSoldQty(prodId){
+  return (state.invoices||[]).reduce((sum,inv)=>sum+(inv.items||[]).filter(it=>it.productId===prodId).reduce((s,it)=>s+(Number(it.qty)||0),0),0);
+}
+
+function productCurrentStock(prod){
+  return typeof prod.stockQty === 'number' ? prod.stockQty : 0;
+}
+
+function productHistory(prodId){
+  const prod = state.products.find(p=>p.id===prodId);
+  const rows = [];
+  if(prod){
+    rows.push({date:prod.createdAt || todayISO(), customer:'Inventory created', price:null, discount:null, qty:Number(prod.openingStock)||0, type:'created'});
+  }
+  (state.stockMoves||[]).forEach(m=>{
+    if(m.productId!==prodId || m.type==='sale') return;
+    const qty = Number(m.qty)||0;
+    rows.push({
+      date:m.date,
+      customer:m.note || (m.type==='stock-out' ? 'Manual stock less' : 'Stock in'),
+      price:null, discount:null,
+      qty:m.type==='stock-out' ? -qty : qty,
+      type:m.type==='stock-out' ? 'stock-out' : 'stock'
+    });
+  });
+  (state.invoices||[]).forEach(inv=>{
+    const cust=state.customers.find(c=>c.id===inv.customerId);
+    (inv.items||[]).forEach(it=>{
+      if(it.productId===prodId){
+        rows.push({date:inv.date, customer:cust?cust.name:'Unknown customer', price:Number(it.price)||0, discount:Number(it.discount)||0, discountMode:it.discountMode==='percent'?'percent':'amount', discountAmount:discountAmount(it), qty:Number(it.qty)||0, type:'sale', invoiceId:inv.id});
+      }
+    });
+  });
+  rows.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return rows;
+}
+
+function renderProductHistoryBox(prodId){
+  const box=document.getElementById('productHistoryBox');
+  if(!box) return;
+  const prod=state.products.find(p=>p.id===prodId);
+  if(!prod){ box.innerHTML=''; return; }
+  const history=productHistory(prodId);
+  box.innerHTML=`
+    <div style="font-family:var(--serif);font-size:17px;font-weight:600;margin-bottom:10px;">
+      ${escapeHtml(prod.name)} · Current stock: <span class="${productCurrentStock(prod)<0?'stock-low':'stock-ok'}">${productCurrentStock(prod)}</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Customer</th><th>Price</th><th>Discount</th><th>Qty</th><th>Type</th></tr></thead>
+        <tbody>${history.map(h=>`<tr>
+          <td>${formatDate(h.date)}</td>
+          <td>${escapeHtml(h.customer)}</td>
+          <td>${h.price===null?'—':money(h.price)}</td>
+          <td>${h.discount===null?'—':(h.discountMode==='percent'?`${h.discount}% (${money(h.discountAmount||0)})`:money(h.discount))}</td>
+          <td>${h.qty}</td>
+          <td>${h.type==='sale'?'Sale':(h.type==='created'?'Created':(h.type==='stock-out'?'Stock less':'Stock in'))}</td>
+        </tr>`).join('') || '<tr><td colspan="6"><div class="empty">No history yet.</div></td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderProducts(){
+  const prodRows = state.products.map(p=>{
+    const stock=productCurrentStock(p), sold=productSoldQty(p.id);
+    return `<tr>
+      <td><strong>${escapeHtml(p.name)}</strong><div class="mini-stat">Created ${formatDate(p.createdAt||todayISO())}</div></td>
+      <td class="${stock<0?'stock-low':'stock-ok'}">${stock}</td>
+      <td>${sold}</td>
+      <td><button class="btn-ghost" data-edit-product="${p.id}">Edit</button> <button class="btn-ghost history-btn" data-product-history="${p.id}">History</button></td>
+    </tr>`;
+  }).join('');
+  const custOptions = state.customers.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+  const productOptions = state.products.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+  const matrixHeader = state.products.map(p=>`<th>${escapeHtml(p.name)}</th>`).join('');
+  const matrixRows = state.customers.map(c=>{
+    const cells = state.products.map(p=>{ const v=lastPrice(c.id,p.id); return `<td>${v===null?'<span class="empty">—</span>':money(v)}</td>`; }).join('');
+    return `<tr><td>${escapeHtml(c.name)}</td>${cells}</tr>`;
+  }).join('');
+  return `
+    <h2 class="section-title">Inventory</h2>
+    <div class="card">
+      <div class="field-row">
+        <div class="field"><label>New product name</label><input type="text" id="newProdInput" placeholder="e.g. Wire Rope" style="min-width:200px;"></div>
+        <div class="field"><label>Opening stock</label><input type="number" id="newProdStock" min="0" step="any" value="0" style="min-width:110px;"></div>
+        <button class="btn-ghost" id="addProdBtn">Add product</button>
+      </div>
+      <div class="table-scroll">
+        <table style="margin-top:6px;">
+          <thead><tr><th>Product</th><th>Current stock</th><th>Total sold</th><th></th></tr></thead>
+          <tbody>${prodRows || `<tr><td colspan="4"><div class="empty">No products yet.</div></td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="productEditCard" style="display:none;">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:12px;">Edit inventory item</div>
+      <div class="settings-grid">
+        <div class="field"><label>Item name</label><input id="editProductName"></div>
+        <div class="field"><label>Current stock</label><input id="editProductStock" type="number" step="any"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="btn-primary" id="saveProductEditBtn">Save item</button>
+        <button class="btn-ghost" id="cancelProductEditBtn">Cancel</button>
+      </div>
+      <div class="ai-status" id="productEditStatus"></div>
+    </div>
+
+    <h2 class="section-title">Stock adjustment</h2>
+    <div class="card">
+      ${state.products.length ? `<div class="field-row">
+        <div class="field"><label>Product</label><select id="stockProduct">${productOptions}</select></div>
+        <div class="field"><label>Quantity</label><input type="number" id="stockQtyInput" min="0.01" step="any" placeholder="0" style="min-width:120px;"></div>
+        <div class="field"><label>Note</label><input type="text" id="stockNoteInput" placeholder="Purchase, damage, correction..." style="min-width:200px;"></div>
+        <div class="stock-actions">
+          <button class="btn-primary" id="stockInBtn">＋ Add stock</button>
+          <button class="btn-danger" id="stockOutBtn">− Less stock</button>
+        </div>
+      </div><div class="settings-note">Use Add stock when stock is received. Use Less stock for damage, missing stock, correction, or any manual reduction.</div>` : `<div class="empty">Add a product first.</div>`}
+    </div>
+
+    <h2 class="section-title">Product history</h2>
+    <div class="card">
+      ${state.products.length ? `<div class="field-row" style="align-items:flex-end;">
+        <div class="field"><label>Select product</label><select id="productHistorySelect">${productOptions}</select></div>
+      </div><div id="productHistoryBox"></div>` : `<div class="empty">Add a product to see its history.</div>`}
+    </div>
+
+    <h2 class="section-title">Price history by customer</h2>
+    <div class="card">
+      ${state.customers.length && state.products.length ? `<div class="field-row" style="align-items:flex-end;">
+        <div class="field"><label>Customer</label><select id="historyCustomer">${custOptions}</select></div>
+        <div class="field"><label>Product</label><select id="historyProduct">${productOptions}</select></div>
+      </div><div id="priceHistoryBox"></div>` : `<div class="empty">Add a customer and product to see price history.</div>`}
+    </div>
+
+    <h2 class="section-title">Latest price memory</h2>
+    <div class="card"><div class="table-scroll">
+      ${state.products.length ? `<table><thead><tr><th>Customer</th>${matrixHeader}</tr></thead><tbody>${matrixRows}</tbody></table>` : `<div class="empty">Add a product to see price memory per customer.</div>`}
+    </div></div>
+  `;
+}
+
+/* ---------------- backup & restore ---------------- */
+function downloadBackup(){
+  try{
+    const payload = {
+      app: 'Khata',
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      data: state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
+    a.href = url;
+    a.download = `khata-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    const st=document.getElementById('backupStatus');
+    if(st){ st.textContent='Backup downloaded successfully.'; st.className='backup-status ai-status ok'; }
+  }catch(e){
+    console.error('backup export failed',e);
+    const st=document.getElementById('backupStatus');
+    if(st){ st.textContent='Could not create backup.'; st.className='backup-status ai-status err'; }
+  }
+}
+
+function isValidBackupData(data){
+  return data && typeof data==='object'
+    && Array.isArray(data.customers)
+    && Array.isArray(data.products)
+    && Array.isArray(data.invoices)
+    && Array.isArray(data.payments)
+    && typeof data.priceMemory==='object';
+}
+
+async function restoreBackup(file){
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const payload = JSON.parse(text);
+    const imported = payload && payload.data ? payload.data : payload;
+    if(!isValidBackupData(imported)) throw new Error('This does not look like a valid Khata backup.');
+    const ok = confirm('Restore this backup? Your current Khata data on this device will be replaced by the backup.\n\nIt is recommended to download a backup of your current data first.');
+    if(!ok) return;
+    state = imported;
+    if(!state.stockMoves) state.stockMoves=[];
+    if(!state.settings) state.settings={};
+    state.settings=Object.assign({companyName:'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES',mobile:'+91 9696968631',address:'',email:'',ownerName:'',gstin:''},state.settings);
+    if(!state.priceMemory) state.priceMemory={};
+    state.products.forEach(p=>{
+      if(!p.createdAt) p.createdAt=todayISO();
+      if(typeof p.openingStock!=='number') p.openingStock=0;
+      if(typeof p.stockQty!=='number') p.stockQty=0;
+    });
+    state.invoices.forEach(i=>(i.items||[]).forEach(it=>{if(typeof it.discount!=='number')it.discount=0; if(!it.discountMode) it.discountMode='amount';}));
+    await saveState();
+    draft={customerId:'',newCustomerName:'',items:[],markPaid:false};
+    lastSavedInvoiceId=null;
+    ui.activeTab='entry'; ui.selectedCustomerId=null;
+    render();
+    setTimeout(()=>alert('Khata backup restored successfully.'),50);
+  }catch(e){
+    console.error('backup restore failed',e);
+    alert('Could not restore backup. Please select a valid Khata backup JSON file.');
+  }
+}
+
+/* ---------------- settings ---------------- */
+function renderSettings(){
+  const c=state.settings||{};
+  return `
+    <h2 class="section-title">Settings</h2>
+    <div class="card">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:6px;">Company details</div>
+      <div class="settings-note">Manage multiple issuing companies. Customers and inventory remain shared across companies. Each invoice saves a snapshot of the issuing company's details.</div>
+      <div class="settings-grid" style="margin-top:12px;">
+        <div class="field full"><label>Active company</label>
+          <select id="companyProfileSelect">${(state.companyProfiles||[]).map(x=>`<option value="${escapeHtml(x.id)}" ${x.id===state.activeCompanyId?'selected':''}>${escapeHtml(x.companyName||'Unnamed company')}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Add another company</label><input id="newCompanyName" placeholder="Enter company name"></div>
+        <div class="field" style="display:flex;align-items:end"><button class="btn-primary" id="addCompanyBtn" type="button">Add company</button></div>
+      </div>
+      <div class="settings-grid" style="margin-top:16px;">
+        <div class="field"><label>Company name</label><input id="setCompanyName" value="${escapeHtml(c.companyName||'')}" placeholder="Company name"></div>
+        <div class="field"><label>Mobile / phone</label><input id="setMobile" value="${escapeHtml(c.mobile||'')}" placeholder="+91 ..."></div>
+        <div class="field full"><label>Company address</label><textarea id="setAddress" rows="3" placeholder="Full company address">${escapeHtml(c.address||'')}</textarea></div>
+        <div class="field"><label>Email ID</label><input type="email" id="setEmail" value="${escapeHtml(c.email||'')}" placeholder="email@example.com"></div>
+        <div class="field"><label>Owner / authorized signatory</label><input id="setOwnerName" value="${escapeHtml(c.ownerName||'')}" placeholder="Owner name"></div>
+        <div class="field"><label>GSTIN (optional)</label><input id="setGstin" value="${escapeHtml(c.gstin||'')}" placeholder="GSTIN"></div>
+      </div>
+      <div style="margin-top:16px;"><button class="btn-primary" id="saveSettingsBtn">Save company details</button></div>
+      <div class="ai-status" id="settingsStatus"></div>
+    </div>
+    <h2 class="section-title">Backup &amp; Restore</h2>
+    <div class="card">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:6px;">Protect your Khata data</div>
+      <div class="settings-note">Download a complete backup of customers, invoices, payments, inventory, price history and company settings. Keep the backup somewhere safe before changing phones or clearing browser data.</div>
+      <div class="backup-actions" style="margin-top:16px;">
+        <button class="btn-primary" id="downloadBackupBtn">Download backup</button>
+        <button class="btn-danger" id="restoreBackupBtn">Restore backup</button>
+        <input type="file" id="restoreBackupInput" accept="application/json,.json" style="display:none;">
+      </div>
+      <div class="backup-status" id="backupStatus"></div>
+    </div>
+  `;
+}
+
+
+/* ---------------- bank statements & reconciliation ---------------- */
+function bankCategoryOptions(direction, selected=''){
+  const credit = [
+    ['customer_payment','Customer payment against invoice'],
+    ['customer_advance','Customer advance'],
+    ['other_income','Other business income'],
+    ['other_source_income','Other source income'],
+    ['loan_received','Loan received'],
+    ['investment_received','Investment received'],
+    ['internal_transfer_in','Transfer from another bank account'],
+    ['refund_received','Refund received'],
+    ['other_receipt','Other receipt']
+  ];
+  const debit = [
+    ['supplier_payment','Supplier payment against purchase'],
+    ['vendor_advance','Vendor advance'],
+    ['rent','Shop rent'],['salary','Salaries'],['transport','Transport'],
+    ['utilities','Electricity and utilities'],['business_expense','Other business expense'],
+    ['investment_made','Investment made'],['loan_repayment','Loan repayment'],
+    ['internal_transfer_out','Transfer to another bank account'],
+    ['bank_charges','Bank charges'],['personal_withdrawal','Personal withdrawal'],
+    ['other_payment','Other payment']
+  ];
+  const custom=(state.bankCustomCategories||[]).filter(c=>c.direction===direction).map(c=>[c.id,c.label]);
+  return (direction==='credit'?credit:debit).concat(custom).map(([v,l])=>`<option value="${escapeHtml(v)}" ${selected===v?'selected':''}>${escapeHtml(l)}</option>`).join('');
+}
+function bankAccountLabel(id){
+  const a=(state.bankAccounts||[]).find(x=>x.id===id);
+  return a ? `${a.bankName||'Bank'} · ${a.accountName||a.last4||'Account'}` : 'Unassigned account';
+}
+
+function bankTxnFingerprint(t){
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,120);
+  // Bank-generated transaction IDs / UTRs are the strongest duplicate key.
+  const ref=norm(t.reference), txn=norm(t.transactionId);
+  if(txn) return [t.accountId||'','txn',txn].join('|');
+  if(ref) return [t.accountId||'','ref',ref].join('|');
+  return [t.accountId||'',String(t.date||'').slice(0,10),t.direction||'',Number(t.amount||0).toFixed(2),norm(t.description)].join('|');
+}
+function parseStatementDate(v){
+  if(v instanceof Date && !isNaN(v)) return v.toISOString().slice(0,10);
+  const s=String(v||'').trim();
+  let m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if(m){let y=Number(m[3]); if(y<100)y+=2000; return `${y}-${String(Number(m[2])).padStart(2,'0')}-${String(Number(m[1])).padStart(2,'0')}`;}
+  // PhonePe date format: Dec 14, 2026
+  const d=new Date(s); return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function parseAmount(v){
+  const n=Number(String(v??'').replace(/[₹,\s]/g,'').replace(/[()]/g,''));
+  return Number.isFinite(n)?Math.abs(n):0;
+}
+function parseCsvRows(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='"' && q && text[i+1]==='"'){cell+='"';i++;}
+    else if(c==='"') q=!q;
+    else if(c===',' && !q){row.push(cell);cell='';}
+    else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()))rows.push(row);row=[];cell='';}
+    else cell+=c;
+  }
+  row.push(cell); if(row.some(x=>String(x).trim()))rows.push(row);
+  return rows;
+}
+function rowsToBankTransactions(rows, accountId){
+  if(!rows.length) return [];
+  // Some providers (PhonePe) place title and duration rows before the real header.
+  let headerRowIndex=-1, headers=[];
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const h=(rows[i]||[]).map(x=>String(x||'').trim().toLowerCase().replace(/[\s_]+/g,' '));
+    const hasDate=h.some(x=>x==='date'||x.includes('transaction date'));
+    const hasDesc=h.some(x=>x.includes('description')||x.includes('narration')||x.includes('transaction details'));
+    if(hasDate&&hasDesc){headerRowIndex=i;headers=h;break;}
+  }
+  if(headerRowIndex<0) throw new Error('Could not find the transaction header row. Supported formats: PhonePe statement CSV and Kotak bank statement CSV.');
+  const find=(terms)=>headers.findIndex(h=>terms.some(t=>h===t||h.includes(t)));
+  const dateI=find(['transaction date','txn date','value date','date']);
+  const descI=find(['narration','description','particular','remarks','details','transaction details']);
+  const refI=find(['chq /ref no','cheque /ref no','reference','ref no','utr','transaction id']);
+  const txnIdI=find(['transaction id','txn id']);
+  const typeI=find(['transaction type','dr / cr','debit/credit','type']);
+  const debitI=find(['debit','withdrawal','paid out','dr amount']);
+  const creditI=find(['credit','deposit','paid in','cr amount']);
+  const amountI=find(['amount']);
+  const out=[];
+  rows.slice(headerRowIndex+1).forEach((r,idx)=>{
+    const date=parseStatementDate(r[dateI]); if(!date) return;
+    let debit=debitI>=0?parseAmount(r[debitI]):0;
+    let credit=creditI>=0?parseAmount(r[creditI]):0;
+    let amount=0,direction='';
+    if(debit>0){amount=debit;direction='debit';}
+    else if(credit>0){amount=credit;direction='credit';}
+    else if(amountI>=0){
+      amount=parseAmount(r[amountI]);
+      const typ=String(typeI>=0?r[typeI]:'').toLowerCase();
+      direction=/debit|\bdr\b/.test(typ)?'debit':'credit';
+    }
+    // PhonePe uses a single Amount column and Transaction Type = CREDIT / DEBIT.
+    if(amountI>=0 && (debitI<0&&creditI<0)){
+      amount=parseAmount(r[amountI]);
+      const typ=String(typeI>=0?r[typeI]:'').toLowerCase();
+      if(/debit|\bdr\b/.test(typ)) direction='debit';
+      else if(/credit|\bcr\b/.test(typ)) direction='credit';
+    }
+    if(!amount||!direction) return;
+    const desc=String(r[descI]||'').trim();
+    const ref=refI>=0?String(r[refI]||'').trim():'';
+    const txnId=txnIdI>=0?String(r[txnIdI]||'').trim():'';
+    out.push({
+      id:uid(),accountId,date,direction,amount,description:desc,
+      reference:ref,transactionId:txnId,
+      category:'',companyId:state.activeCompanyId||'',partyName:'',remarks:'',
+      status:'unclassified',sourceRow:headerRowIndex+idx+2,createdAt:new Date().toISOString()
+    });
+  });
+  return out;
+}
+function renderBank(){
+  const txns=state.bankTransactions||[];
+  const accounts=state.bankAccounts||[];
+  const credits=txns.filter(t=>t.direction==='credit').reduce((s,t)=>s+Number(t.amount||0),0);
+  const debits=txns.filter(t=>t.direction==='debit').reduce((s,t)=>s+Number(t.amount||0),0);
+  const pending=txns.filter(t=>t.status!=='classified').length;
+  const matched=txns.filter(t=>t.status==='matched').length;
+  const classified=txns.filter(t=>t.status==='classified');
+  const creditGroups={}; const debitGroups={};
+  classified.forEach(t=>{
+    const target=t.direction==='credit'?creditGroups:debitGroups;
+    const key=t.category||'unclassified';
+    target[key]=(target[key]||0)+Number(t.amount||0);
+  });
+  const categoryLabel=(key)=>({
+    customer_payment:'Customer payments',customer_advance:'Customer advances',
+    other_income:'Other business income',other_source_income:'Other source income',
+    loan_received:'Loans received',investment_received:'Investment received',
+    internal_transfer_in:'Transfers received',refund_received:'Refunds received',
+    other_receipt:'Other receipts',supplier_payment:'Supplier payments',
+    vendor_advance:'Vendor advances',rent:'Shop rent',salary:'Salaries',
+    transport:'Transport',utilities:'Electricity and utilities',
+    business_expense:'Other business expenses',investment_made:'Investments made',
+    loan_repayment:'Loan repayments',internal_transfer_out:'Transfers paid',
+    bank_charges:'Bank charges',personal_withdrawal:'Personal withdrawals',
+    other_payment:'Other payments',unclassified:'Unclassified'
+  })[key]||key.replace(/_/g,' ');
+  const categoryLabelMap={}; (state.bankCustomCategories||[]).forEach(c=>{categoryLabelMap[c.id]=c.label;});
+  const reportRows=(groups)=>Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${escapeHtml(categoryLabelMap[k]||categoryLabel(k))}</td><td style="text-align:right">${money(v)}</td></tr>`).join('')||'<tr><td colspan="2">No classified transactions yet.</td></tr>';
+  const businessCredits=classified.filter(t=>t.direction==='credit'&&!['internal_transfer_in','loan_received','investment_received'].includes(t.category)).reduce((a,t)=>a+Number(t.amount||0),0);
+  const businessDebits=classified.filter(t=>t.direction==='debit'&&!['internal_transfer_out','loan_repayment','investment_made','personal_withdrawal'].includes(t.category)).reduce((a,t)=>a+Number(t.amount||0),0);
+  return `
+    <h2 class="section-title">Bank statements &amp; BRS</h2>
+    <div class="card">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;">1. Add bank account</div>
+      <div class="settings-note">Create one record for each PhonePe, savings or current account. Your uploaded statement is retained as imported transaction data.</div>
+      <div class="settings-grid" style="margin-top:12px;">
+        <div class="field"><label>Bank / provider</label><input id="bankNameInput" placeholder="e.g. HDFC, SBI, PhonePe"></div>
+        <div class="field"><label>Account name / last 4 digits</label><input id="bankAccountInput" placeholder="Current account / 1234"></div>
+        <div class="field"><label>Opening balance (optional)</label><input id="bankOpeningInput" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="field" style="display:flex;align-items:end"><button class="btn-primary" id="addBankAccountBtn" type="button">Add account</button></div>
+      </div>
+      <div class="settings-note" style="margin-top:10px;">Accounts: ${accounts.length?accounts.map(a=>`<span class="pill">${escapeHtml(bankAccountLabel(a.id))}</span>`).join(' '):'No bank accounts added yet.'}</div>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;">2. Upload statement</div>
+      <div class="settings-note">For this first trial, upload CSV statements. Excel (.xlsx) support is available when the spreadsheet library loads. PDF statement layouts differ by bank, so PDF import is not enabled in this trial rather than risk silently reading incorrect amounts. Export PDF statements to CSV/Excel from your bank portal where possible.</div>
+      <div class="settings-grid" style="margin-top:12px;">
+        <div class="field"><label>Select bank account</label><select id="bankUploadAccount">${accounts.map(a=>`<option value="${escapeHtml(a.id)}">${escapeHtml(bankAccountLabel(a.id))}</option>`).join('')}</select></div>
+        <div class="field"><label>Statement file (CSV)</label><input id="bankStatementFile" type="file" accept=".csv,text/csv"></div>
+      </div>
+      <div style="margin-top:12px;"><button class="btn-primary" id="importBankStatementBtn" type="button" ${accounts.length?'':'disabled'}>Import and check duplicates</button></div>
+      <div id="bankImportStatus" class="ai-status" style="margin-top:10px;"></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card"><div class="hint">Total credits imported</div><div class="big-number">${money(credits)}</div></div>
+      <div class="card"><div class="hint">Total debits imported</div><div class="big-number">${money(debits)}</div></div>
+      <div class="card"><div class="hint">Need classification</div><div class="big-number">${pending}</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div style="font-family:var(--serif);font-size:18px;font-weight:600;">3. Transactions</div>
+        <button class="btn-ghost" id="exportBankReportBtn" type="button">Download bank report CSV</button>
+      </div>
+      <div class="table-scroll" style="margin-top:12px;">
+      ${txns.length?`<table><thead><tr><th>Date</th><th>Account</th><th>Description</th><th>Money in</th><th>Money out</th><th>Classification</th><th>Action</th></tr></thead><tbody>
+      ${txns.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr class="${t.status==='classified'?'bank-transaction-classified':''}"><td>${formatDate(t.date)}</td><td>${escapeHtml(bankAccountLabel(t.accountId))}</td><td>${escapeHtml(t.description)}</td><td>${t.direction==='credit'?money(t.amount):'—'}</td><td>${t.direction==='debit'?money(t.amount):'—'}</td><td>${escapeHtml(t.category||'Unclassified')}</td><td><button class="btn-small" data-classify-bank="${escapeHtml(t.id)}">${t.status==='classified'?'Edit reason':'Classify'}</button></td></tr>`).join('')}
+      </tbody></table>`:'<div class="empty">No bank transactions imported yet.</div>'}
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--serif);font-size:20px;font-weight:600;">4. Financial reports</div>
+      <div class="settings-note">These reports use the reasons you have assigned to imported transactions. Unclassified transactions are not included in category totals.</div>
+      <div class="grid-3" style="margin:14px 0;">
+        <div><div class="hint">Classified money received</div><div class="big-number">${money(Object.values(creditGroups).reduce((a,b)=>a+b,0))}</div></div>
+        <div><div class="hint">Classified money paid</div><div class="big-number">${money(Object.values(debitGroups).reduce((a,b)=>a+b,0))}</div></div>
+        <div><div class="hint">Net classified movement</div><div class="big-number">${money(Object.values(creditGroups).reduce((a,b)=>a+b,0)-Object.values(debitGroups).reduce((a,b)=>a+b,0))}</div></div>
+      </div>
+      <div class="settings-grid">
+        <div>
+          <h3 style="margin:8px 0;">Money received by reason</h3>
+          <table><thead><tr><th>Category</th><th style="text-align:right">Amount</th></tr></thead><tbody>${reportRows(creditGroups)}</tbody></table>
+        </div>
+        <div>
+          <h3 style="margin:8px 0;">Money paid by reason</h3>
+          <table><thead><tr><th>Category</th><th style="text-align:right">Amount</th></tr></thead><tbody>${reportRows(debitGroups)}</tbody></table>
+        </div>
+      </div>
+      <div class="settings-note" style="margin-top:12px;">Customer advances, vendor advances, investments and internal transfers are shown separately according to the category selected. This is a transaction summary, not yet a profit-and-loss statement or completed BRS.</div>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--serif);font-size:18px;font-weight:600;">5. Reconciliation overview</div>
+      <div class="settings-note">This trial tracks imported transactions and their classifications. Full BRS matching against invoice, cashbook and supplier-book entries is the next integration step; do not treat this overview as a completed statutory BRS.</div>
+      <div class="settings-grid" style="margin-top:12px;">
+        <div><div class="hint">Imported credits</div><strong>${money(credits)}</strong></div>
+        <div><div class="hint">Imported debits</div><strong>${money(debits)}</strong></div>
+        <div><div class="hint">Classified transactions</div><strong>${txns.length-pending} / ${txns.length}</strong></div>
+        <div><div class="hint">Matched transactions</div><strong>${matched}</strong></div>
+      </div>
+    </div>
+    <div id="bankClassifyModal" style="display:none;position:fixed;inset:0;background:rgba(10,20,30,.55);z-index:9999;align-items:center;justify-content:center;padding:18px;">
+      <div class="card" style="width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--paper);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><h3 style="margin:0;">Classify transaction</h3><button class="btn-ghost" id="closeBankModal">Close</button></div>
+        <div id="bankModalDetails" class="settings-note" style="margin:12px 0;"></div>
+        <input type="hidden" id="bankTxnId">
+        <div class="field"><label>Reason / category</label><select id="bankTxnCategory"></select></div>
+        <div id="bankInvoiceMatchPanel" style="display:none;margin-top:12px;padding:12px;border:1px solid #c9e6cf;background:#f4fbf5;border-radius:10px;">
+          <div style="font-weight:650;color:#245b32;">Possible matching customer invoices</div>
+          <div class="settings-note" style="margin:5px 0 8px;">Suggestions are based on amount and customer name. Nothing is marked paid until you confirm.</div>
+          <div id="bankInvoiceMatchList"></div>
+        </div>
+        <div id="bankReasonSuggestion" style="display:none;margin-top:9px;padding:10px 12px;border:1px solid #c9e6cf;background:#f0faf2;border-radius:9px;">
+          <div style="font-weight:600;color:#245b32;">Suggested reason based on your past classifications</div>
+          <div id="bankReasonSuggestionText" class="settings-note" style="margin:5px 0 8px;"></div>
+          <button class="btn-small" type="button" id="useBankReasonSuggestion">Use this suggestion</button>
+          <span class="hint" style="margin-left:7px;">You remain in control. It will not be saved until you confirm the transaction.</span>
+        </div>
+        <div style="margin-top:6px;"><button class="btn-ghost" type="button" id="manageBankCategoriesBtn">+ Add / edit categories</button></div>
+        <div id="bankCategoryManager" style="display:none;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;">
+          <strong>Manage your custom categories</strong>
+          <div class="settings-note" style="margin:5px 0 10px;">Add categories for money received or money paid. You can rename or delete your custom categories. Existing built-in categories are kept unchanged.</div>
+          <div class="settings-grid">
+            <div class="field"><label>Category name</label><input id="newBankCategoryName" placeholder="e.g. Machinery purchase"></div>
+            <div class="field"><label>Category type</label><select id="newBankCategoryDirection"><option value="debit">Money paid</option><option value="credit">Money received</option></select></div>
+          </div>
+          <div style="margin-top:8px;"><button class="btn-primary" type="button" id="addBankCategoryBtn">Add category</button></div>
+          <div id="customBankCategoryList" style="margin-top:10px;"></div>
+        </div>
+        <div class="field" style="margin-top:10px;"><label>Company</label><select id="bankTxnCompany">${(state.companyProfiles||[]).map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===state.activeCompanyId?'selected':''}>${escapeHtml(c.companyName)}</option>`).join('')}</select></div>
+        <div class="field" style="margin-top:10px;"><label>Customer / supplier / party (optional)</label><input id="bankTxnParty" placeholder="Enter customer or supplier name"></div>
+        <div class="field" style="margin-top:10px;"><label>Invoice / bill reference (optional)</label><input id="bankTxnReference" placeholder="Invoice number or bill reference"></div>
+        <div class="field" style="margin-top:10px;"><label>Remarks</label><textarea id="bankTxnRemarks" rows="2" placeholder="Why was this transaction made?"></textarea></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button class="btn-ghost" id="cancelBankClassify">Cancel</button><button class="btn-primary" id="saveBankClassify">Save classification</button></div>
+      </div>
+    </div>`;
+}
+
+function bankReasonTokens(text){
+  const stop=new Set(['paid','payment','received','from','to','via','upi','transfer','txn','ref','the','for','and','by','at','on']);
+  return String(text||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!stop.has(w));
+}
+function getBankReasonSuggestion(txn){
+  const history=(state.bankTransactions||[]).filter(x=>
+    x.id!==txn.id && x.status==='classified' && x.category &&
+    x.direction===txn.direction
+  );
+  if(!history.length)return null;
+  const current=bankReasonTokens(txn.description);
+  if(!current.length)return null;
+  const scored=history.map(old=>{
+    const previous=bankReasonTokens(old.description);
+    const a=new Set(current),b=new Set(previous);
+    const common=[...a].filter(w=>b.has(w)).length;
+    const union=new Set([...a,...b]).size;
+    const score=union?common/union:0;
+    return {old,score,common};
+  }).filter(x=>x.common>0).sort((a,b)=>b.score-a.score);
+  if(!scored.length)return null;
+  // Use category frequency among reasonably similar historical descriptions.
+  const bestScore=scored[0].score;
+  const relevant=scored.filter(x=>x.score>=Math.max(0.16,bestScore*0.72)).slice(0,12);
+  const totals={};
+  relevant.forEach(x=>{
+    const k=x.old.category;
+    if(!totals[k])totals[k]={count:0,score:0,example:x.old.description};
+    totals[k].count++;totals[k].score+=x.score;
+  });
+  const winner=Object.entries(totals).sort((a,b)=>b[1].count-a[1].count||b[1].score-a[1].score)[0];
+  if(!winner)return null;
+  const [category,stats]=winner;
+  const custom=(state.bankCustomCategories||[]).find(c=>c.id===category);
+  const labels={
+    customer_payment:'Customer payments',customer_advance:'Customer advances',
+    other_income:'Other business income',other_source_income:'Other source income',
+    loan_received:'Loans received',investment_received:'Investment received',
+    internal_transfer_in:'Transfers received',refund_received:'Refunds received',
+    other_receipt:'Other receipts',supplier_payment:'Supplier payments',
+    vendor_advance:'Vendor advances',rent:'Shop rent',salary:'Salaries',
+    transport:'Transport',utilities:'Electricity and utilities',
+    business_expense:'Other business expenses',investment_made:'Investments made',
+    loan_repayment:'Loan repayments',internal_transfer_out:'Transfers paid',
+    bank_charges:'Bank charges',personal_withdrawal:'Personal withdrawals',
+    other_payment:'Other payments'
+  };
+  const label=custom?.label||labels[category]||category.replace(/_/g,' ');
+  const confidence=stats.count>=3?'Repeated pattern':stats.count===2?'Some similar history':'One similar past entry';
+  return {category,label,count:stats.count,example:stats.example,confidence};
+}
+function showBankReasonSuggestion(txn){
+  const panel=document.getElementById('bankReasonSuggestion');
+  const text=document.getElementById('bankReasonSuggestionText');
+  const btn=document.getElementById('useBankReasonSuggestion');
+  if(!panel||!text||!btn)return;
+  const suggestion=getBankReasonSuggestion(txn);
+  if(!suggestion){panel.style.display='none';btn.onclick=null;return;}
+  panel.style.display='block';
+  text.textContent=`${suggestion.label} · ${suggestion.confidence} (${suggestion.count} similar classified ${suggestion.count===1?'transaction':'transactions'}). Example: “${suggestion.example}”.`;
+  btn.onclick=()=>{
+    const select=document.getElementById('bankTxnCategory');
+    if(select){select.value=suggestion.category;}
+  };
+}
+
+
+function bankCustomerInvoiceMatches(txn){
+  if(!txn || txn.direction!=='credit') return [];
+  const amount=Number(txn.amount||0);
+  const party=(document.getElementById('bankTxnParty')?.value||'').trim().toLowerCase();
+  const alreadyLinked=new Set((state.bankTransactions||[]).map(t=>t.linkedInvoiceId).filter(Boolean));
+  const candidates=(state.invoices||[]).filter(inv=>{
+    if(!inv || alreadyLinked.has(inv.id)) return false;
+    const cust=(state.customers||[]).find(c=>c.id===inv.customerId);
+    const due=Math.max(0,Number(inv.total||0)-(state.payments||[]).filter(p=>p.invoiceId===inv.id).reduce((a,p)=>a+Number(p.amount||0),0));
+    if(due<=0) return false;
+    const name=(cust?.name||'').toLowerCase();
+    const nameMatch=!party || name.includes(party) || party.includes(name);
+    const tolerance=Math.max(100,amount*0.05);
+    return nameMatch && Math.abs(due-amount)<=Math.max(tolerance,500);
+  });
+  return candidates.map(inv=>{
+    const cust=(state.customers||[]).find(c=>c.id===inv.customerId);
+    const paid=(state.payments||[]).filter(p=>p.invoiceId===inv.id).reduce((a,p)=>a+Number(p.amount||0),0);
+    const due=Math.max(0,Number(inv.total||0)-paid);
+    const name=(cust?.name||'').toLowerCase();
+    const nameScore=party && (name.includes(party)||party.includes(name)) ? 1 : 0;
+    const amountScore=1-Math.min(1,Math.abs(due-amount)/Math.max(amount,1));
+    return {inv,cust,due,score:nameScore*0.65+amountScore*0.35,diff:Math.abs(due-amount)};
+  }).sort((a,b)=>b.score-a.score||a.diff-b.diff).slice(0,5);
+}
+function renderBankInvoiceMatches(txn){
+  const panel=document.getElementById('bankInvoiceMatchPanel');
+  const host=document.getElementById('bankInvoiceMatchList');
+  if(!panel||!host)return;
+  const matches=bankCustomerInvoiceMatches(txn);
+  if(!matches.length){panel.style.display='none';host.innerHTML='';return;}
+  panel.style.display='block';
+  host.innerHTML=matches.map(m=>`<div style="padding:9px 0;border-top:1px solid #d9eadc;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+    <div style="min-width:190px;flex:1;"><strong>${escapeHtml(m.cust?.name||'Customer')}</strong><div class="hint">Invoice ${escapeHtml(m.inv.invoiceNo||m.inv.number||m.inv.id)} · ${formatDate(m.inv.date)}</div><div class="hint">Outstanding ${money(m.due)} · Difference ${money(m.diff)}</div></div>
+    <button class="btn-small" type="button" data-bank-match-invoice="${escapeHtml(m.inv.id)}">Match & record payment</button>
+  </div>`).join('');
+  host.querySelectorAll('[data-bank-match-invoice]').forEach(btn=>btn.onclick=()=>confirmBankInvoiceMatch(txn.id,btn.dataset.bankMatchInvoice));
+}
+async function confirmBankInvoiceMatch(txnId,invoiceId){
+  const txn=(state.bankTransactions||[]).find(t=>t.id===txnId);
+  const inv=(state.invoices||[]).find(i=>i.id===invoiceId);
+  if(!txn||!inv||txn.direction!=='credit')return;
+  if(txn.linkedInvoiceId){alert('This bank transaction is already linked to an invoice.');return;}
+  if((state.payments||[]).some(p=>p.bankTransactionId===txn.id)){alert('A payment has already been recorded for this bank transaction.');return;}
+  const cust=(state.customers||[]).find(c=>c.id===inv.customerId);
+  if(!cust)return;
+  const outstanding=Math.max(0,Number(inv.total||0)-(state.payments||[]).filter(p=>p.invoiceId===inv.id).reduce((a,p)=>a+Number(p.amount||0),0));
+  const amount=Math.min(Number(txn.amount||0),outstanding);
+  if(amount<=0)return;
+  const extra=Number(txn.amount||0)-amount;
+  const ok=confirm(`Record ${money(amount)} as payment from ${cust.name} against invoice ${inv.invoiceNo||inv.number||''}?${extra>0?`\\n\\nThe remaining ${money(extra)} will stay as an unallocated customer advance and will NOT be recorded automatically.`:''}`);
+  if(!ok)return;
+  state.payments.push({id:uid(),customerId:cust.id,date:txn.date,amount,note:`Bank receipt matched to invoice ${inv.invoiceNo||inv.number||inv.id}`,invoiceId:inv.id,bankTransactionId:txn.id,companyId:txn.companyId||inv.companyId||state.activeCompanyId||''});
+  txn.linkedInvoiceId=inv.id;
+  txn.partyName=cust.name;
+  txn.category='customer_payment';
+  txn.status='matched';
+  txn.matchedAt=new Date().toISOString();
+  txn.remarks=(txn.remarks?txn.remarks+' · ':'')+'Matched to customer invoice';
+  await saveState();
+  document.getElementById('bankClassifyModal').style.display='none';
+  render();
+}
+
+function openBankClassify(id){
+  const t=(state.bankTransactions||[]).find(x=>x.id===id); if(!t)return;
+  const modal=document.getElementById('bankClassifyModal');
+  document.getElementById('bankTxnId').value=id;
+  document.getElementById('bankModalDetails').innerHTML=`<strong>${escapeHtml(t.date)} · ${money(t.amount)} (${t.direction==='credit'?'Money received':'Money paid'})</strong><br>${escapeHtml(t.description)}<br><span class="hint">Account: ${escapeHtml(bankAccountLabel(t.accountId))}</span>`;
+  const sel=document.getElementById('bankTxnCategory'); sel.innerHTML=bankCategoryOptions(t.direction,t.category);
+  showBankReasonSuggestion(t);
+  renderBankInvoiceMatches(t);
+  document.getElementById('bankTxnCompany').value=t.companyId||state.activeCompanyId||'';
+  document.getElementById('bankTxnParty').value=t.partyName||'';
+  document.getElementById('bankTxnReference').value=t.linkReference||'';
+  document.getElementById('bankTxnRemarks').value=t.remarks||'';
+  modal.style.display='flex';
+}
+
+function renderCustomBankCategoryList(){
+  const host=document.getElementById('customBankCategoryList'); if(!host)return;
+  const cats=state.bankCustomCategories||[];
+  if(!cats.length){host.innerHTML='<div class="hint">No custom categories yet.</div>';return;}
+  host.innerHTML=cats.map(c=>`<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0;">
+    <span class="hint" style="min-width:90px;">${c.direction==='credit'?'Money received':'Money paid'}</span>
+    <input data-bank-cat-name="${escapeHtml(c.id)}" value="${escapeHtml(c.label)}" style="flex:1;min-width:130px;">
+    <button class="btn-small" type="button" data-bank-cat-save="${escapeHtml(c.id)}">Save name</button>
+    <button class="btn-small" type="button" data-bank-cat-delete="${escapeHtml(c.id)}">Delete</button>
+  </div>`).join('');
+  host.querySelectorAll('[data-bank-cat-save]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.bankCatSave,cat=cats.find(x=>x.id===id),input=host.querySelector(`[data-bank-cat-name="${CSS.escape(id)}"]`);
+    const label=(input?.value||'').trim(); if(!label){alert('Enter a category name.');return;}
+    if(cats.some(x=>x.id!==id&&x.direction===cat.direction&&x.label.toLowerCase()===label.toLowerCase())){alert('A category with this name already exists.');return;}
+    cat.label=label; await saveState(); refreshBankCategoryDropdown(); renderCustomBankCategoryList(); render();
+  });
+  host.querySelectorAll('[data-bank-cat-delete]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.bankCatDelete;
+    const used=(state.bankTransactions||[]).some(t=>t.category===id);
+    if(used){alert('This category is already used by transactions. Rename it instead, or reclassify those transactions before deleting.');return;}
+    if(!confirm('Delete this custom category?'))return;
+    state.bankCustomCategories=cats.filter(x=>x.id!==id); await saveState(); refreshBankCategoryDropdown(); renderCustomBankCategoryList();
+  });
+}
+function refreshBankCategoryDropdown(){
+  const id=document.getElementById('bankTxnId')?.value;
+  const txn=(state.bankTransactions||[]).find(t=>t.id===id);
+  const sel=document.getElementById('bankTxnCategory');
+  if(sel&&txn){const old=sel.value;sel.innerHTML=bankCategoryOptions(txn.direction,old);if(old)sel.value=old;}
+}
+function addCustomBankCategory(){
+  const label=(document.getElementById('newBankCategoryName')?.value||'').trim();
+  const direction=document.getElementById('newBankCategoryDirection')?.value||'debit';
+  if(!label){alert('Enter a category name.');return;}
+  if(!Array.isArray(state.bankCustomCategories))state.bankCustomCategories=[];
+  if(state.bankCustomCategories.some(c=>c.direction===direction&&c.label.toLowerCase()===label.toLowerCase())){alert('This category already exists.');return;}
+  state.bankCustomCategories.push({id:'custom_'+uid(),direction,label});
+  saveState().then(()=>{document.getElementById('newBankCategoryName').value='';refreshBankCategoryDropdown();renderCustomBankCategoryList();});
+}
+
+function saveBankClassification(){
+  const id=document.getElementById('bankTxnId').value;
+  const t=(state.bankTransactions||[]).find(x=>x.id===id); if(!t)return;
+  t.category=document.getElementById('bankTxnCategory').value;
+  t.companyId=document.getElementById('bankTxnCompany').value;
+  t.partyName=document.getElementById('bankTxnParty').value.trim();
+  t.linkReference=document.getElementById('bankTxnReference').value.trim();
+  t.remarks=document.getElementById('bankTxnRemarks').value.trim();
+  t.status='classified'; t.classifiedAt=new Date().toISOString();
+  saveState().then(()=>{document.getElementById('bankClassifyModal').style.display='none';render();});
+}
+function downloadBankCsvReport(){
+  const rows=[['Date','Account','Direction','Amount','Description','Category','Company','Party','Reference','Remarks','Status']];
+  (state.bankTransactions||[]).forEach(t=>{
+    const company=(state.companyProfiles||[]).find(c=>c.id===t.companyId);
+    rows.push([t.date,bankAccountLabel(t.accountId),t.direction,t.amount,t.description,t.category||'',company?.companyName||'',t.partyName||'',t.linkReference||'',t.remarks||'',t.status||'unclassified']);
+  });
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='khata-bank-transactions.csv';a.click();URL.revokeObjectURL(url);
+}
+
+/* ---------------- helpers ---------------- */
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function formatDate(d){
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function todayISO(){ return new Date().toISOString(); }
+
+function numberToWordsIndian(n){
+  n=Math.round(Number(n)||0);
+  if(n===0) return 'Zero';
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function under100(x){return x<20?ones[x]:tens[Math.floor(x/10)]+(x%10?' '+ones[x%10]:'');}
+  function under1000(x){return x<100?under100(x):(ones[Math.floor(x/100)]+' Hundred'+(x%100?' '+under100(x%100):''));}
+  let parts=[];
+  const crore=Math.floor(n/10000000); n%=10000000;
+  const lakh=Math.floor(n/100000); n%=100000;
+  const thousand=Math.floor(n/1000); n%=1000;
+  if(crore) parts.push(under1000(crore)+' Crore');
+  if(lakh) parts.push(under100(lakh)+' Lakh');
+  if(thousand) parts.push(under100(thousand)+' Thousand');
+  if(n) parts.push(under1000(n));
+  return parts.join(' ');
+}
+
+/* ---------------- PDF export ---------------- */
+function downloadPdfBlob(blob, filename){
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    return true;
+  }catch(e){ console.error('PDF download failed',e); alert('Could not create PDF. Please try again.'); return false; }
+}
+
+/* Direct PDF writer. This avoids Android/Chrome print-preview blank pages and
+   reproduces the clean A4 invoice layout used in the supplied reference PDF. */
+function pdfText(s){
+  return String(s??'').replace(/₹/g,'INR ').replace(/×/g,'x').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfNum(n){ return (Math.round(Number(n)*100)/100).toFixed(2); }
+function pdfWidth(text,size){ return String(text||'').length * size * 0.52; }
+function pdfLines(text,maxChars){
+  const words=String(text||'').split(/\s+/); const out=[]; let line='';
+  words.forEach(w=>{ if((line+' '+w).trim().length>maxChars && line){out.push(line); line=w;} else line=(line+' '+w).trim(); });
+  if(line) out.push(line); return out.length?out:[''];
+}
+function buildPdf(objects){
+  let pdf='%PDF-1.4\n'; const offsets=[0];
+  objects.forEach((o,i)=>{ offsets.push(pdf.length); pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'; });
+  const xref=pdf.length;
+  pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<offsets.length;i++) pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([pdf],{type:'application/pdf'});
+}
+function pdfPageContent(draw){
+  const a=[]; const text=(x,y,str,size=9,bold=false)=>{a.push('BT');a.push('/F1 '+(bold? '2':'1')+' '+size+' Tf');a.push(x.toFixed(2)+' '+y.toFixed(2)+' Td');a.push('('+pdfText(str)+') Tj');a.push('ET');};
+  const line=(x1,y1,x2,y2)=>a.push(x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S');
+  const rect=(x,y,w,h,fill=false)=>a.push((fill?'q 0.94 g ':'')+x.toFixed(2)+' '+y.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re '+(fill?'f Q':'S'));
+  draw({text,line,rect}); return a.join('\n');
+}
+function pdfDocument(pageStreams){
+  const objs=[]; objs.push('<< /Type /Catalog /Pages 2 0 R >>'); objs.push(''); objs.push('');
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  const pageIds=[], contentIds=[];
+  pageStreams.forEach(stream=>{
+    contentIds.push(objs.length+1); objs.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    pageIds.push(objs.length+1); objs.push('');
+  });
+  objs[1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
+  pageIds.forEach((id,i)=>{ objs[id-1]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents '+contentIds[i]+' 0 R >>'; });
+  return buildPdf(objs);
+}
+function makeInvoicePdfBlob(inv){
+  const cust=state.customers.find(c=>c.id===inv.customerId)||{}; const company=inv.company||state.settings||{};
+  const items=inv.items||[]; const pages=[]; let index=0; let pageNo=1;
+  const totalQty=items.reduce((s,it)=>s+(Number(it.qty)||0),0);
+  const total=Number(inv.total)||0; const due=inv.paidNow?Math.max(0,total-Number(inv.paidNow)):total;
+  while(index<items.length || pages.length===0){
+    const pageItems=items.slice(index,index+23); index+=pageItems.length;
+    pages.push(pdfPageContent(({text,line,rect})=>{
+      const L=42,R=553,W=511; let y=804;
+      text(238, y, 'I N V O I C E', 20, true); y-=17; text(248,y,'ORIGINAL FOR RECIPIENT',8,false);
+      y-=35; text(L,y,company.companyName||'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES',14,true); y-=22;
+      if(company.mobile){text(L,y,'Mobile '+company.mobile,8); y-=14;}
+      if(company.address){pdfLines(company.address,75).slice(0,2).forEach(t=>{text(L,y,t,8);y-=11;});}
+      if(company.email){text(L,y,'Email '+company.email,8);y-=11;}
+      if(company.gstin){text(L,y,'GSTIN '+company.gstin,8);y-=11;}
+      const metaY=720; text(L,metaY,'Invoice #: '+inv.id.slice(-6).toUpperCase(),9,true); text(442,metaY,'Invoice Date: '+formatDate(inv.date),9,true);
+      text(L,metaY-22,'Customer Details:',9,true); text(L,metaY-37,cust.name||'Unknown customer',9);
+      let cy=metaY-51;
+      if(cust.mobile){text(L,cy,'Mobile '+cust.mobile,8);cy-=11;}
+      if(cust.address){pdfLines(cust.address,80).slice(0,2).forEach(t=>{text(L,cy,t,8);cy-=11;});}
+      if(cust.email){text(L,cy,'Email '+cust.email,8);cy-=11;}
+      if(cust.gstin){text(L,cy,'GSTIN '+cust.gstin,8);cy-=11;}
+      let top=cy-13; const rowH=23; const x=[L,68,330,420,500,R];
+      rect(L,top-rowH,W,rowH,true); rect(L,top-rowH,W,rowH); for(let j=1;j<x.length-1;j++)line(x[j],top-rowH,x[j],top);
+      text(50,top-15,'#',8,true); text(75,top-15,'Item',8,true); text(340,top-15,'Rate / Item',8,true); text(431,top-15,'Qty',8,true); text(508,top-15,'Amount',8,true);
+      let yy=top-rowH;
+      pageItems.forEach((it,ii)=>{
+        const rate=Number(it.price)||0, disc=discountAmount(it), net=Math.max(0,rate-disc), amount=(Number(it.qty)||0)*net;
+        const itemLines=pdfLines(it.productName,42); const extra=(disc>0)?(it.discountMode==='percent'?'Discount '+pdfNum(it.discount)+'% ('+money(disc)+')':'Discount '+money(disc)) : '';
+        const h=(itemLines.length>1||extra)?31:rowH; yy-=h; rect(L,yy,W,h); for(let j=1;j<x.length-1;j++)line(x[j],yy,x[j],yy+h);
+        text(50,yy+h-15,String((pageNo-1)*23+ii+1),7); itemLines.slice(0,2).forEach((t,k)=>text(75,yy+h-14-k*10,t,7)); if(extra) text(75,yy+4,extra,6);
+        text(340,yy+h-15,pdfNum(rate),7); text(431,yy+h-15,String(it.qty)+' '+(it.unit||''),7); text(508,yy+h-15,pdfNum(amount),7);
+      });
+      if(index<items.length){text(L,yy-20,'Continued on next page',8);}
+      else {
+        let sy=Math.max(yy-28,185); line(330,sy+10,R,sy+10); text(330,sy-5,'Total',8,true); text(507,sy-5,pdfNum(total),9,true);
+        text(L,sy-35,'Total Items / Qty : '+items.length+' / '+totalQty,8,true);
+        text(330,sy-35,'Total amount (in words): INR '+numberToWordsIndian(total)+' Rupees Only.',8);
+        if(inv.paidNow) {text(330,sy-58,'Amount Payable:',8,true); text(507,sy-58,pdfNum(total-Number(inv.paidNow)),9,true);}
+        else {text(330,sy-58,'Amount Payable:',8,true); text(507,sy-58,pdfNum(total),9,true);}
+        text(330,sy-81,'Total Amount Due:',8,true); text(507,sy-81,pdfNum(due),9,true);
+        text(392,sy-125,'For '+(company.companyName||'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES'),8,true);
+        text(465,sy-150,'Authorized Signatory',8);
+      }
+      text(L,28,'Page '+pageNo+' / '+(Math.ceil(items.length/23)||1),7); if(company.email) text(420,28,company.email,7);
+    }));
+    pageNo++;
+    if(pageItems.length===0) break;
+  }
+  return pdfDocument(pages);
+}
+function makeLedgerPdfBlob(custId){
+  const cust=state.customers.find(c=>c.id===custId)||{}; const company=state.settings||{}; const entries=buildLedgerEntries(custId); const pages=[]; let idx=0; let pageNo=1; let running=0;
+  while(idx<entries.length || pages.length===0){
+    const chunk=entries.slice(idx,idx+27); idx+=chunk.length;
+    pages.push(pdfPageContent(({text,line,rect})=>{
+      const L=42,R=553,W=511; let y=804;
+      text(238,y,'L E D G E R',20,true); y-=17; text(246,y,'CUSTOMER STATEMENT',8); y-=35;
+      text(L,y,company.companyName||'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES',14,true); y-=20;
+      if(company.mobile){text(L,y,'Mobile '+company.mobile,8);y-=12;}
+      if(company.address){pdfLines(company.address,78).slice(0,2).forEach(t=>{text(L,y,t,8);y-=10;});}
+      y-=6; text(L,y,'Customer Details:',9,true); y-=14; text(L,y,cust.name||'',9); y-=12;
+      if(cust.mobile){text(L,y,'Mobile '+cust.mobile,8);y-=10;} if(cust.address){pdfLines(cust.address,78).slice(0,2).forEach(t=>{text(L,y,t,8);y-=10;});}
+      if(cust.gstin){text(L,y,'GSTIN '+cust.gstin,8);y-=10;}
+      const top=y-10,rowH=22,x=[L,120,365,430,500,R]; rect(L,top-rowH,W,rowH,true); rect(L,top-rowH,W,rowH); for(let j=1;j<x.length-1;j++)line(x[j],top-rowH,x[j],top);
+      text(50,top-14,'Date',7,true); text(128,top-14,'Detail',7,true); text(373,top-14,'Billed',7,true); text(438,top-14,'Received',7,true); text(508,top-14,'Balance',7,true);
+      let yy=top-rowH;
+      chunk.forEach(e=>{running+=e.amount; const detail=pdfLines(e.label,36)[0]; yy-=rowH; rect(L,yy,W,rowH); for(let j=1;j<x.length-1;j++)line(x[j],yy,x[j],yy+rowH); text(50,yy+7,formatDate(e.date),6); text(128,yy+7,detail,7); text(373,yy+7,e.type==='invoice'?pdfNum(e.amount):'',7); text(438,yy+7,e.type==='payment'?pdfNum(-e.amount):'',7); text(508,yy+7,pdfNum(running),7); });
+      if(idx>=entries.length){ const bal=customerBalance(custId); let sy=Math.max(yy-30,80); text(L,sy,'Current balance: '+(bal>0?money(bal)+' due':bal<0?money(-bal)+' advance':'settled'),9,true); }
+      text(L,28,'Page '+pageNo+' / '+(Math.ceil(entries.length/27)||1),7);
+    })); pageNo++; if(chunk.length===0) break;
+  }
+  return pdfDocument(pages);
+}
+function printInvoice(invoiceId){
+  const inv=state.invoices.find(i=>i.id===invoiceId); if(!inv) return;
+  downloadPdfBlob(makeInvoicePdfBlob(inv),`Invoice-${inv.id.slice(-6).toUpperCase()}.pdf`);
+}
+function printLedger(custId){
+  const cust=state.customers.find(c=>c.id===custId); if(!cust) return;
+  downloadPdfBlob(makeLedgerPdfBlob(custId),`Ledger-${cust.name.replace(/[^a-z0-9]+/gi,'-')}.pdf`);
+}
+
+/* ---------------- WhatsApp sharing ---------------- */
+function normalizePhone(phone){
+  let d=(phone||'').replace(/[^0-9]/g,'');
+  if(d.length===10) d='91'+d;
+  return d;
+}
+function pdfEscape(t){
+  return String(t||'').replace(/₹/g,'INR ').replace(/×/g,'x').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function wrapText(text, max){
+  const words=String(text||'').split(/\s+/); const out=[]; let line='';
+  words.forEach(w=>{ if((line+' '+w).trim().length>max && line){out.push(line);line=w;} else line=(line+' '+w).trim(); });
+  if(line) out.push(line); return out;
+}
+function makeSimplePdf(title, lines){
+  const pageH=842, margin=42, lineH=15, maxLines=50;
+  let expanded=[];
+  lines.forEach(x=>expanded.push(...wrapText(x,92)));
+  const pages=[]; for(let i=0;i<expanded.length;i+=maxLines) pages.push(expanded.slice(i,i+maxLines));
+  if(!pages.length) pages.push([]);
+  const objs=[]; const pageIds=[]; const contentIds=[];
+  objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+  objs.push('');
+  objs.push('');
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  pages.forEach((pg,pi)=>{
+    const content=[]; content.push('BT'); content.push('/F1 16 Tf'); content.push(`${margin} ${pageH-margin} Td`); content.push(`(${pdfEscape(title)}) Tj`); content.push('/F1 9 Tf');
+    content.push('0 -24 Td');
+    pg.forEach((line,idx)=>{ content.push(`(${pdfEscape(line)}) Tj`); if(idx<pg.length-1) content.push(`0 -${lineH} Td`); });
+    content.push('ET');
+    const stream=content.join('\n');
+    contentIds.push(objs.length+1); objs.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    pageIds.push(objs.length+1); objs.push('');
+  });
+  objs[1]=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+  pages.forEach((pg,idx)=>{ const id=pageIds[idx]; const cid=contentIds[idx]; objs[id-1]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 ${pageH}] /Resources << /Font << /F1 4 0 R >> >> /Contents ${cid} 0 R >>`; });
+  let pdf='%PDF-1.4\n'; const offsets=[0];
+  objs.forEach((o,i)=>{ offsets.push(pdf.length); pdf+=`${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref=pdf.length; pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`; for(let i=1;i<offsets.length;i++) pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n'; pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([pdf],{type:'application/pdf'});
+}
+function invoiceShareData(invoiceId){
+  const inv=state.invoices.find(i=>i.id===invoiceId); if(!inv) return null;
+  const cust=state.customers.find(c=>c.id===inv.customerId); if(!cust) return null;
+  const company=inv.company||state.settings||{};
+  const filename=`Invoice-${inv.id.slice(-6).toUpperCase()}.pdf`;
+  return {cust,company,blob:makeInvoicePdfBlob(inv),filename};
+}
+async function shareFileToWhatsApp(phone, blob, filename, message){
+  const digits=normalizePhone(phone);
+  if(!digits){ alert('Please save the customer WhatsApp/mobile number first.'); return; }
+  const fileName=filename||'Khata-Document.pdf';
+  const pdfBlob=blob instanceof Blob ? blob : new Blob([blob],{type:'application/pdf'});
+  let pdfFile=null;
+  try{ if(typeof File!=='undefined') pdfFile=new File([pdfBlob],fileName,{type:'application/pdf'}); }catch(e){}
+  const waUrl=`https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+
+  // Android/iOS share sheet can attach the PDF directly to WhatsApp.
+  if(pdfFile && navigator.share && navigator.canShare){
+    try{
+      if(navigator.canShare({files:[pdfFile]})){
+        await navigator.share({title:fileName,text:message,files:[pdfFile]});
+        return;
+      }
+    }catch(e){
+      if(e && e.name==='AbortError') return;
+      console.warn('Native PDF share unavailable; using download fallback.',e);
+    }
+  }
+
+  // Desktop/unsupported browsers: download the exact PDF, then open WhatsApp.
+  const url=URL.createObjectURL(pdfBlob);
+  const a=document.createElement('a'); a.href=url; a.download=fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const opened=window.open(waUrl,'_blank');
+  if(!opened) window.location.href=waUrl;
+  alert('PDF downloaded. WhatsApp is opening with the message. In WhatsApp, tap Attach → Document and select the downloaded PDF.');
+}
+async function shareInvoiceWhatsApp(invoiceId){
+  const d=invoiceShareData(invoiceId); if(!d) return;
+  await shareFileToWhatsApp(d.cust.mobile,d.blob,d.filename,`Invoice ${invoiceId.slice(-6).toUpperCase()} from ${d.company?.companyName||'Khata'}`);
+}
+function ledgerShareData(custId){
+  const cust=state.customers.find(c=>c.id===custId); if(!cust) return null;
+  const entries=buildLedgerEntries(custId); let running=0;
+  const lines=[state.settings?.companyName||'VARADHA INDUSTRIAL PRODUCTS AND SUPPLIES','Ledger statement',`Customer: ${cust.name}`,`Mobile: ${cust.mobile||'Not saved'}`,'','Date | Detail | Billed | Received | Balance'];
+  entries.forEach(e=>{running+=e.amount; lines.push(`${formatDate(e.date)} | ${e.label} | ${e.type==='invoice'?'INR '+Number(e.amount).toFixed(2):''} | ${e.type==='payment'?'INR '+Number(-e.amount).toFixed(2):''} | INR ${Number(running).toFixed(2)}`);});
+  const bal=customerBalance(custId); lines.push('',`Current balance: ${bal>0?'INR '+Number(bal).toFixed(2)+' due':bal<0?'INR '+Number(-bal).toFixed(2)+' advance':'settled'}`);
+  return {cust,lines,blob:makeSimplePdf('LEDGER STATEMENT',lines),filename:`Ledger-${cust.name.replace(/[^a-z0-9]+/gi,'-')}.pdf`};
+}
+async function shareLedgerWhatsApp(custId){ const d=ledgerShareData(custId); if(!d) return; await shareFileToWhatsApp(d.cust.mobile,d.blob,d.filename,`Ledger statement for ${d.cust.name} from ${state.settings?.companyName||'Khata'}`); }
+
+/* ---------------- price history UI ---------------- */
+function renderPriceHistoryBox(){
+  const box = document.getElementById('priceHistoryBox');
+  const custSel = document.getElementById('historyCustomer');
+  const prodSel = document.getElementById('historyProduct');
+  if(!box || !custSel || !prodSel) return;
+  const cust = state.customers.find(c=>c.id===custSel.value);
+  const prod = state.products.find(p=>p.id===prodSel.value);
+  if(!cust || !prod){ box.innerHTML=''; return; }
+  const history = productPriceHistory(cust.id, prod.id).map(h=>{
+    const inv=state.invoices.find(i=>i.id===h.invoiceId); const it=(inv?.items||[]).find(x=>x.productId===prod.id); return {...h, discount:Number(it?.discount)||0, discountMode:it?.discountMode==='percent'?'percent':'amount', discountAmount:it?discountAmount(it):0, qty:Number(it?.qty)||0};
+  });
+  if(!history.length){ box.innerHTML=`<div class="empty">No previous prices for ${escapeHtml(cust.name)} × ${escapeHtml(prod.name)} yet.</div>`; return; }
+  box.innerHTML=`<div style="font-family:var(--serif);font-size:16px;font-weight:600;margin:8px 0 8px;">${escapeHtml(cust.name)} · ${escapeHtml(prod.name)}</div>
+    <div class="table-scroll"><table><thead><tr><th>Price / unit</th><th>Date</th><th>Discount</th><th>Qty</th><th>Invoice</th></tr></thead><tbody>
+    ${history.map(h=>`<tr><td style="font-family:var(--serif);font-size:16px;font-weight:600;">${money(h.price)}</td><td>${formatDate(h.date)}</td><td>${h.discountMode==='percent'?`${h.discount}% (${money(h.discountAmount)})`:money(h.discount)}</td><td>${h.qty}</td><td>${h.invoiceId.slice(-6).toUpperCase()}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------------- event handling ---------------- */
+function attachHandlers(){
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.onclick = () => { ui.activeTab = b.dataset.tab; ui.selectedCustomerId = null; render(); };
+  });
+
+  if(ui.activeTab === 'entry'){
+    const cancelEditBtn=document.getElementById('cancelEditBtn');
+    if(cancelEditBtn) cancelEditBtn.onclick=cancelEditInvoice;
+    const downloadLastBtn = document.getElementById('downloadLastInvoiceBtn');
+    if(downloadLastBtn) downloadLastBtn.onclick = () => printInvoice(lastSavedInvoiceId);
+    const whatsappLastBtn=document.getElementById('whatsappLastInvoiceBtn');
+    if(whatsappLastBtn) whatsappLastBtn.onclick=()=>shareInvoiceWhatsApp(lastSavedInvoiceId);
+    const useExistingMatchBtn = document.getElementById('useExistingMatchBtn');
+    if(useExistingMatchBtn) useExistingMatchBtn.onclick = () => confirmPendingMatch(true);
+    const keepNewMatchBtn = document.getElementById('keepNewMatchBtn');
+    if(keepNewMatchBtn) keepNewMatchBtn.onclick = () => confirmPendingMatch(false);
+
+    const custInput = document.getElementById('custInput');
+    if(custInput){
+      custInput.oninput = () => {
+        lastSavedInvoiceId = null;
+        const existing = findCustomerByName(custInput.value);
+        draft.customerId = existing ? existing.id : '';
+        draft.newCustomerName = existing ? '' : custInput.value;
+        const mobileInput = document.getElementById('custMobileInput');
+        if(mobileInput && existing && !mobileInput.value) mobileInput.value = existing.mobile || '';
+        if(mobileInput && !existing) mobileInput.value = '';
+        const status = document.getElementById('custStatus');
+        if(custInput.value.trim()){
+          status.textContent = existing ? `Existing customer.` : `New customer — will be added when you save.`;
+          status.className = 'ai-status ' + (existing ? 'ok' : '');
+        } else { status.textContent = ''; }
+        updatePriceHint();
+        updateSaveButton();
+      };
+    }
+    const prodInput = document.getElementById('prodInput');
+    if(prodInput) prodInput.oninput = updatePriceHint;
+
+
+    const addLineBtn = document.getElementById('addLineBtn');
+    if(addLineBtn) addLineBtn.onclick = () => { lastSavedInvoiceId = null; addManualLine(); };
+
+    document.querySelectorAll('[data-remove-item]').forEach(b=>{
+      b.onclick = () => { draft.items.splice(Number(b.dataset.removeItem),1); render(); };
+    });
+
+    document.querySelectorAll('[data-edit-item]').forEach(inp=>{
+      inp.onchange = () => {
+        const idx=Number(inp.dataset.editItem), field=inp.dataset.editField;
+        if(!draft.items[idx]) return;
+        if(field==='discountMode'){ draft.items[idx].discountMode=inp.value==='percent'?'percent':'amount'; render(); return; }
+        const val=Number(inp.value);
+        if(!Number.isFinite(val) || val<0 || (field==='qty' && val<=0)) return;
+        if(field==='discount' && ((draft.items[idx].discountMode||'amount')==='percent' ? val>100 : val>Number(draft.items[idx].price||0))){ alert((draft.items[idx].discountMode||'amount')==='percent' ? 'Discount cannot be greater than 100%.' : 'Discount cannot be greater than price.'); inp.value=draft.items[idx].discount||0; return; }
+        draft.items[idx][field]=val;
+        render();
+      };
+    });
+
+    const markPaid = document.getElementById('markPaid');
+    if(markPaid) markPaid.onchange = () => { draft.markPaid = markPaid.checked; };
+
+    const saveBtn = document.getElementById('saveEntryBtn');
+    if(saveBtn) saveBtn.onclick = saveEntry;
+
+    updatePriceHint();
+  }
+
+  if(ui.activeTab === 'ledger'){
+    document.querySelectorAll('[data-open-customer]').forEach(tr=>{
+      tr.onclick = () => { ui.selectedCustomerId = tr.dataset.openCustomer; render(); };
+    });
+    const back = document.getElementById('backToLedger');
+    if(back) back.onclick = () => { ui.selectedCustomerId = null; render(); };
+    const payBtn = document.getElementById('recordPaymentBtn');
+    if(payBtn) payBtn.onclick = async () => {
+      const amt = Number(document.getElementById('payAmount').value);
+      if(!amt || amt <= 0) return;
+      const note = document.getElementById('payNote').value;
+      state.payments.push({ id: uid(), customerId: payBtn.dataset.cust, date: todayISO(), amount: amt, note });
+      await saveState();
+      render();
+    };
+    document.querySelectorAll('[data-edit-payment]').forEach(b=>{
+      b.onclick = (ev) => { ev.stopPropagation(); editPayment(b.dataset.editPayment); };
+    });
+    document.querySelectorAll('[data-delete-payment]').forEach(b=>{
+      b.onclick = async (ev) => { ev.stopPropagation(); await deletePayment(b.dataset.deletePayment); };
+    });
+    const editCustomerBtn=document.getElementById('editCustomerBtn');
+    const customerEditCard=document.getElementById('customerEditCard');
+    if(editCustomerBtn && customerEditCard){ editCustomerBtn.onclick=()=>{ customerEditCard.style.display='block'; customerEditCard.scrollIntoView({behavior:'smooth',block:'center'}); }; }
+    const cancelCustomerEditBtn=document.getElementById('cancelCustomerEditBtn');
+    if(cancelCustomerEditBtn) cancelCustomerEditBtn.onclick=()=>{ customerEditCard.style.display='none'; };
+    const saveCustomerEditBtn=document.getElementById('saveCustomerEditBtn');
+    if(saveCustomerEditBtn) saveCustomerEditBtn.onclick=async()=>{
+      const c=state.customers.find(x=>x.id===saveCustomerEditBtn.dataset.cust); if(!c) return;
+      const name=document.getElementById('editCustName').value.trim();
+      if(!name){ alert('Customer name is required.'); return; }
+      const duplicate=state.customers.find(x=>x.id!==c.id && x.name.trim().toLowerCase()===name.toLowerCase());
+      if(duplicate){ alert('Another customer already has this name. Please use a different name.'); return; }
+      c.name=name; c.mobile=document.getElementById('editCustMobile').value.trim(); c.address=document.getElementById('editCustAddress').value.trim(); c.email=document.getElementById('editCustEmail').value.trim(); c.gstin=document.getElementById('editCustGstin').value.trim();
+      await saveState(); render();
+    };
+    const printLedgerBtn = document.getElementById('printLedgerBtn');
+    if(printLedgerBtn) printLedgerBtn.onclick = () => printLedger(printLedgerBtn.dataset.cust);
+    const whatsappLedgerBtn=document.getElementById('whatsappLedgerBtn');
+    if(whatsappLedgerBtn) whatsappLedgerBtn.onclick=()=>shareLedgerWhatsApp(whatsappLedgerBtn.dataset.cust);
+    document.querySelectorAll('[data-edit-invoice]').forEach(b=>{
+      b.onclick = (ev) => { ev.stopPropagation(); startEditInvoice(b.dataset.editInvoice); };
+    });
+    document.querySelectorAll('[data-print-invoice]').forEach(b=>{
+      b.onclick = (ev) => { ev.stopPropagation(); printInvoice(b.dataset.printInvoice); };
+    });
+    document.querySelectorAll('[data-whatsapp-invoice]').forEach(b=>{
+      b.onclick = (ev) => { ev.stopPropagation(); shareInvoiceWhatsApp(b.dataset.whatsappInvoice); };
+    });
+    document.querySelectorAll('[data-delete-invoice]').forEach(b=>{
+      b.onclick = async (ev) => { ev.stopPropagation(); await deleteInvoice(b.dataset.deleteInvoice); };
+    });
+  }
+
+  if(ui.activeTab === 'products'){
+    const historyCustomer = document.getElementById('historyCustomer');
+    const historyProduct = document.getElementById('historyProduct');
+    if(historyCustomer) historyCustomer.onchange = renderPriceHistoryBox;
+    if(historyProduct) historyProduct.onchange = renderPriceHistoryBox;
+    renderPriceHistoryBox();
+
+    const productHistorySelect=document.getElementById('productHistorySelect');
+    if(productHistorySelect){ productHistorySelect.onchange=()=>renderProductHistoryBox(productHistorySelect.value); renderProductHistoryBox(productHistorySelect.value); }
+    document.querySelectorAll('[data-product-history]').forEach(btn=>{ btn.onclick=()=>{ const sel=document.getElementById('productHistorySelect'); if(sel){ sel.value=btn.dataset.productHistory; renderProductHistoryBox(sel.value); } }; });
+
+    const addProdBtn = document.getElementById('addProdBtn');
+    if(addProdBtn) addProdBtn.onclick = async () => {
+      const inp = document.getElementById('newProdInput');
+      const stockInp = document.getElementById('newProdStock');
+      const name = inp.value.trim(); const stock=Number(stockInp?.value)||0;
+      if(!name || stock<0) return;
+      getOrCreateProduct(name, stock);
+      await saveState();
+      render();
+    };
+    let editingProductId = null;
+    document.querySelectorAll('[data-edit-product]').forEach(btn=>{
+      btn.onclick=()=>{
+        const p=state.products.find(x=>x.id===btn.dataset.editProduct); if(!p) return;
+        editingProductId=p.id;
+        const card=document.getElementById('productEditCard');
+        document.getElementById('editProductName').value=p.name||'';
+        document.getElementById('editProductStock').value=productCurrentStock(p);
+        card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'center'});
+      };
+    });
+    const cancelProductEditBtn=document.getElementById('cancelProductEditBtn');
+    if(cancelProductEditBtn) cancelProductEditBtn.onclick=()=>{ editingProductId=null; document.getElementById('productEditCard').style.display='none'; };
+    const saveProductEditBtn=document.getElementById('saveProductEditBtn');
+    if(saveProductEditBtn) saveProductEditBtn.onclick=async()=>{
+      const p=state.products.find(x=>x.id===editingProductId); if(!p) return;
+      const name=document.getElementById('editProductName').value.trim();
+      const stock=Number(document.getElementById('editProductStock').value);
+      if(!name || !Number.isFinite(stock)) return;
+      const duplicate=state.products.find(x=>x.id!==p.id && normalizedProductMatch(name)?.id===x.id);
+      if(duplicate){ alert('Another inventory item already matches this name.'); return; }
+      const oldStock=productCurrentStock(p);
+      p.name=name;
+      const delta=stock-oldStock;
+      if(delta!==0){
+        if(typeof p.stockQty!=='number') p.stockQty=0;
+        p.stockQty += delta;
+        state.stockMoves.push({id:uid(),productId:p.id,date:todayISO(),type:delta>0?'stock-in':'stock-out',qty:Math.abs(delta),note:'Manual stock correction while editing item'});
+      }
+      await saveState(); editingProductId=null; render();
+    };
+
+    const stockInBtn=document.getElementById('stockInBtn');
+    const stockOutBtn=document.getElementById('stockOutBtn');
+    async function adjustStock(direction){
+      const pid=document.getElementById('stockProduct')?.value;
+      const qty=Number(document.getElementById('stockQtyInput')?.value);
+      const note=document.getElementById('stockNoteInput')?.value.trim();
+      if(!qty || qty<=0) return;
+      const prod=state.products.find(p=>p.id===pid); if(!prod) return;
+      if(typeof prod.stockQty!=='number') prod.stockQty=0;
+      if(direction==='out') prod.stockQty-=qty; else prod.stockQty+=qty;
+      state.stockMoves.push({id:uid(),productId:pid,date:todayISO(),type:direction==='out'?'stock-out':'stock-in',qty,note:note||(direction==='out'?'Manual stock less':'Stock in')});
+      await saveState(); render();
+    }
+    if(stockInBtn) stockInBtn.onclick=()=>adjustStock('in');
+    if(stockOutBtn) stockOutBtn.onclick=()=>adjustStock('out');
+  }
+
+
+  if(ui.activeTab === 'bank'){
+    const add=document.getElementById('addBankAccountBtn');
+    if(add) add.onclick=async()=>{
+      const bankName=document.getElementById('bankNameInput').value.trim();
+      const accountName=document.getElementById('bankAccountInput').value.trim();
+      if(!bankName||!accountName){alert('Enter bank/provider and account name.');return;}
+      state.bankAccounts.push({id:uid(),bankName,accountName,openingBalance:Number(document.getElementById('bankOpeningInput').value||0),createdAt:new Date().toISOString()});
+      await saveState();render();
+    };
+    const importBtn=document.getElementById('importBankStatementBtn');
+    if(importBtn) importBtn.onclick=async()=>{
+      const file=document.getElementById('bankStatementFile')?.files?.[0];
+      const accountId=document.getElementById('bankUploadAccount')?.value;
+      const status=document.getElementById('bankImportStatus');
+      if(!file||!accountId){if(status)status.textContent='Choose an account and CSV statement first.';return;}
+      try{
+        const rows=parseCsvRows(await file.text());
+        const parsed=rowsToBankTransactions(rows,accountId);
+        const known=new Set((state.bankTransactions||[]).map(bankTxnFingerprint));
+        const seenThisFile=new Set(); let added=0,duplicates=0;
+        parsed.forEach(t=>{
+          const fp=bankTxnFingerprint(t);
+          if(known.has(fp)||seenThisFile.has(fp)){duplicates++;return;}
+          seenThisFile.add(fp);state.bankTransactions.push(t);added++;
+        });
+        state.bankImports.push({id:uid(),fileName:file.name,accountId,importedAt:new Date().toISOString(),parsed:parsed.length,added,duplicates});
+        await saveState();render();
+        const st=document.getElementById('bankImportStatus');
+        if(st)st.textContent=`Import complete: ${added} new transactions added, ${duplicates} duplicate entries skipped.`;
+        alert(`Statement checked.\n${added} new transactions added.\n${duplicates} duplicates skipped.`);
+      }catch(e){if(status)status.textContent='Import failed: '+e.message;}
+    };
+    document.querySelectorAll('[data-classify-bank]').forEach(b=>b.onclick=()=>openBankClassify(b.dataset.classifyBank));
+    const close=()=>{const m=document.getElementById('bankClassifyModal');if(m)m.style.display='none';};
+    ['closeBankModal','cancelBankClassify'].forEach(id=>{const el=document.getElementById(id);if(el)el.onclick=close;});
+    const save=document.getElementById('saveBankClassify');if(save)save.onclick=saveBankClassification;
+    const partyInput=document.getElementById('bankTxnParty');
+    if(partyInput)partyInput.addEventListener('input',()=>{
+      const id=document.getElementById('bankTxnId')?.value;
+      const txn=(state.bankTransactions||[]).find(t=>t.id===id);
+      if(txn)renderBankInvoiceMatches(txn);
+    });
+    const manageCats=document.getElementById('manageBankCategoriesBtn');
+    if(manageCats)manageCats.onclick=()=>{
+      const panel=document.getElementById('bankCategoryManager');
+      panel.style.display=panel.style.display==='none'?'block':'none';
+      renderCustomBankCategoryList();
+    };
+    const addCat=document.getElementById('addBankCategoryBtn');if(addCat)addCat.onclick=addCustomBankCategory;
+    const exp=document.getElementById('exportBankReportBtn');if(exp)exp.onclick=downloadBankCsvReport;
+  }
+
+  if(ui.activeTab === 'settings'){
+    const saveSettingsBtn=document.getElementById('saveSettingsBtn');
+    const profileSelect=document.getElementById('companyProfileSelect');
+    if(profileSelect) profileSelect.onchange=async()=>{
+      const chosen=(state.companyProfiles||[]).find(c=>c.id===profileSelect.value);
+      if(!chosen) return;
+      const current=(state.companyProfiles||[]).find(c=>c.id===state.activeCompanyId);
+      if(current) Object.assign(current,state.settings);
+      state.activeCompanyId=chosen.id; state.settings=Object.assign({},chosen);
+      await saveState(); render();
+    };
+    const addCompanyBtn=document.getElementById('addCompanyBtn');
+    if(addCompanyBtn) addCompanyBtn.onclick=async()=>{
+      const field=document.getElementById('newCompanyName');
+      const name=(field?.value||'').trim();
+      if(!name){ if(field) field.focus(); return; }
+      if((state.companyProfiles||[]).some(c=>(c.companyName||'').toLowerCase()===name.toLowerCase())){
+        const st=document.getElementById('settingsStatus'); if(st) st.textContent='A company with this name already exists.'; return;
+      }
+      const profile={id:uid(),companyName:name,mobile:'',address:'',email:'',ownerName:'',gstin:''};
+      state.companyProfiles.push(profile); state.activeCompanyId=profile.id; state.settings=Object.assign({},profile);
+      await saveState(); render();
+    };
+    if(saveSettingsBtn) saveSettingsBtn.onclick=async()=>{
+      state.settings={
+        companyName:document.getElementById('setCompanyName').value.trim(),
+        mobile:document.getElementById('setMobile').value.trim(),
+        address:document.getElementById('setAddress').value.trim(),
+        email:document.getElementById('setEmail').value.trim(),
+        ownerName:document.getElementById('setOwnerName').value.trim(),
+        gstin:document.getElementById('setGstin').value.trim()
+      };
+      const active=(state.companyProfiles||[]).find(c=>c.id===state.activeCompanyId);
+      if(active) Object.assign(active,state.settings);
+      await saveState();
+      const st=document.getElementById('settingsStatus');
+      if(st){st.textContent='Company details saved.';st.className='ai-status ok';}
+    };
+    const downloadBackupBtn=document.getElementById('downloadBackupBtn');
+    if(downloadBackupBtn) downloadBackupBtn.onclick=downloadBackup;
+    const restoreBackupBtn=document.getElementById('restoreBackupBtn');
+    const restoreBackupInput=document.getElementById('restoreBackupInput');
+    if(restoreBackupBtn && restoreBackupInput){
+      restoreBackupBtn.onclick=()=>restoreBackupInput.click();
+      restoreBackupInput.onchange=()=>{
+        const file=restoreBackupInput.files && restoreBackupInput.files[0];
+        restoreBackup(file);
+        restoreBackupInput.value='';
+      };
+    }
+  }
+}
+
+function updatePriceHint(){
+  const hint = document.getElementById('priceHint');
+  const priceInput = document.getElementById('priceInput');
+  if(!hint || !priceInput) return;
+  const custName = document.getElementById('custInput')?.value || '';
+  const prodName = document.getElementById('prodInput')?.value || '';
+  const cust = findCustomerByName(custName);
+  const prod = findProductByName(prodName);
+
+  if(cust && prod){
+    const lp = lastPrice(cust.id, prod.id);
+    if(lp !== null){
+      hint.textContent = `Last given to ${cust.name}: ${money(lp)}`;
+      hint.className = 'hint match';
+      if(!priceInput.value) priceInput.value = lp;
+      return;
+    }
+  }
+
+  if(prodName && !prod){
+    const matches = fuzzyMatches(prodName);
+    if(matches.length){
+      const parts = matches.map(m=>{
+        const summary = productPriceSummary(m.product.id).slice(0,2)
+          .map(s=>`${money(s.price)} (${s.customerName})`).join(', ');
+        return `"${m.product.name}"${summary ? ' — ' + summary : ''}`;
+      });
+      hint.textContent = `Similar in inventory: ${parts.join('; ')}`;
+      hint.className = 'hint';
+      return;
+    }
+  }
+
+  hint.textContent = prod && !cust ? 'New customer — enter a price.' : '';
+  hint.className = 'hint';
+}
+
+function updateSaveButton(){
+  const btn = document.getElementById('saveEntryBtn');
+  const custName = document.getElementById('custInput')?.value.trim() || '';
+  if(btn) btn.disabled = !custName || !draft.items.length;
+}
+
+function addManualLine(){
+  const custName = document.getElementById('custInput')?.value.trim() || '';
+  const prodName = document.getElementById('prodInput').value.trim();
+  const qty = Number(document.getElementById('qtyInput').value);
+  const priceRaw = document.getElementById('priceInput').value;
+  const discountRaw = document.getElementById('discountInput')?.value || '';
+  const discountMode = document.getElementById('discountModeInput')?.value || 'amount';
+  if(!prodName || !qty || qty <= 0) return;
+
+  const cust = findCustomerByName(custName);
+  const price = priceRaw === '' ? null : Number(priceRaw);
+  const discount = discountRaw === '' ? 0 : Number(discountRaw);
+  if(discount < 0 || (discountMode==='percent' ? discount>100 : (price !== null && discount > price))) return;
+  const candidate = findMatchCandidate(prodName);
+
+  if(candidate){
+    queueMatch(prodName, qty, price, cust, candidate, 'manual', discount, discountMode);
+    render();
+    return;
+  }
+
+  const item = buildDraftItem(prodName, qty, price, cust, null, '', discount, false, discountMode);
+  if(!item) return;
+  draft.items.push(item);
+  document.getElementById('prodInput').value = '';
+  document.getElementById('qtyInput').value = '1';
+  document.getElementById('priceInput').value = '';
+  if(document.getElementById('discountInput')) document.getElementById('discountInput').value = '';
+  if(document.getElementById('discountModeInput')) document.getElementById('discountModeInput').value = 'amount';
+  render();
+}
+
+function startEditInvoice(invoiceId){
+  const inv = state.invoices.find(i=>i.id===invoiceId);
+  if(!inv) return;
+  const cust = state.customers.find(c=>c.id===inv.customerId);
+  if(!cust) return;
+  editingInvoiceId = invoiceId;
+  lastSavedInvoiceId = null;
+  pendingMatches = [];
+  draft = {
+    customerId: cust.id,
+    newCustomerName: '',
+    items: (inv.items||[]).map(it=>({
+      productId: it.productId || '',
+      productName: it.productName || (state.products.find(p=>p.id===it.productId)?.name || ''),
+      qty: Number(it.qty)||0,
+      price: Number(it.price)||0,
+      discount: Number(it.discount)||0,
+      discountMode: it.discountMode==='percent'?'percent':'amount',
+      note: it.note || ''
+    })),
+    markPaid: false
+  };
+  const paid = state.payments.find(p=>p.invoiceId===invoiceId) || state.payments.find(p=>!p.invoiceId && p.customerId===inv.customerId && p.note==='Paid at billing' && Number(p.amount)===Number(inv.total) && p.date===inv.date);
+  if(paid) draft.markPaid = true;
+  ui.activeTab = 'entry';
+  ui.selectedCustomerId = null;
+  render();
+}
+
+function cancelEditInvoice(){
+  editingInvoiceId = null;
+  pendingMatches = [];
+  draft = { customerId:'', newCustomerName:'', items:[], markPaid:false };
+  render();
+}
+
+function reverseInvoiceEffects(inv){
+  (inv.items||[]).forEach(it=>{
+    const p = state.products.find(x=>x.id===it.productId);
+    if(p){
+      if(typeof p.stockQty!=='number') p.stockQty=0;
+      p.stockQty += Number(it.qty)||0;
+    }
+  });
+  state.stockMoves = (state.stockMoves||[]).filter(m=>m.invoiceId!==inv.id);
+  state.payments = (state.payments||[]).filter(p=>p.invoiceId!==inv.id);
+}
+
+async function editPayment(paymentId){
+  const p = state.payments.find(x=>x.id===paymentId);
+  if(!p) return;
+  const cust = state.customers.find(c=>c.id===p.customerId);
+  const amountInput = prompt(`Edit payment amount${cust ? ` for ${cust.name}` : ''}:`, String(Number(p.amount)||0));
+  if(amountInput===null) return;
+  const amt = Number(amountInput);
+  if(!Number.isFinite(amt) || amt<=0){ alert('Please enter a valid payment amount greater than 0.'); return; }
+  const note = prompt('Edit payment note:', p.note || '');
+  if(note===null) return;
+  const dateInput = prompt('Edit payment date (YYYY-MM-DD):', String(p.date||todayISO()).slice(0,10));
+  if(dateInput===null) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateInput)){ alert('Please use date format YYYY-MM-DD.'); return; }
+  p.amount=amt; p.note=note.trim(); p.date=dateInput;
+  await saveState();
+  render();
+}
+
+async function deletePayment(paymentId){
+  const p = state.payments.find(x=>x.id===paymentId);
+  if(!p) return;
+  const cust = state.customers.find(c=>c.id===p.customerId);
+  const ok = confirm(`Delete payment of ${money(Number(p.amount)||0)}${cust ? ` from ${cust.name}` : ''}?\n\nThis will change the customer's outstanding balance. This cannot be undone unless you restore a backup.`);
+  if(!ok) return;
+  state.payments = state.payments.filter(x=>x.id!==paymentId);
+  await saveState();
+  render();
+}
+
+async function deleteInvoice(invoiceId){
+  const inv = state.invoices.find(i=>i.id===invoiceId);
+  if(!inv) return;
+  const cust = state.customers.find(c=>c.id===inv.customerId);
+  const label = inv.number || ('#' + invoiceId.slice(-6).toUpperCase());
+  const ok = confirm(`Delete invoice ${label}${cust ? ` for ${cust.name}` : ''}?\n\nThis will remove the invoice, reverse its stock deduction, and remove its payment recorded as “Paid at billing”. This cannot be undone unless you restore a backup.`);
+  if(!ok) return;
+
+  reverseInvoiceEffects(inv);
+  state.invoices = state.invoices.filter(i=>i.id!==invoiceId);
+
+  if(editingInvoiceId===invoiceId){
+    editingInvoiceId=null;
+    pendingMatches=[];
+    draft={customerId:'',newCustomerName:'',items:[],markPaid:false};
+  }
+  await saveState();
+  lastSavedInvoiceId=null;
+  alert(`Invoice ${label} deleted successfully.`);
+  render();
+}
+
+async function updateExistingInvoice(){
+  const inv = state.invoices.find(i=>i.id===editingInvoiceId);
+  if(!inv) return;
+  const custName = document.getElementById('custInput').value.trim();
+  if(!custName || !draft.items.length) return;
+  const custMobile = document.getElementById('custMobileInput')?.value.trim() || '';
+  const cust = getOrCreateCustomer(custName, custMobile);
+
+  reverseInvoiceEffects(inv);
+  const invoiceItems = draft.items.map(it=>{
+    const prod = it.productId
+      ? (state.products.find(p=>p.id===it.productId) || getOrCreateProduct(it.productName))
+      : getOrCreateProduct(it.productName,0,true);
+    state.priceMemory[priceKey(cust.id,prod.id)] = Number(it.price)||0;
+    return { productId:prod.id, productName:prod.name, qty:Number(it.qty)||0, price:Number(it.price)||0, discount:Number(it.discount)||0, discountMode:it.discountMode==='percent'?'percent':'amount' };
+  });
+  const total = invoiceItems.reduce((sum,it)=>sum + it.qty*Math.max(0,it.price-discountAmount(it)),0);
+  inv.customerId = cust.id;
+  inv.items = invoiceItems;
+  inv.total = total;
+  inv.editedAt = new Date().toISOString();
+  inv.paidNow = draft.markPaid ? total : 0;
+
+  invoiceItems.forEach(it=>{
+    const p=state.products.find(x=>x.id===it.productId);
+    if(p){
+      if(typeof p.stockQty!=='number') p.stockQty=0;
+      p.stockQty -= it.qty;
+      state.stockMoves.push({id:uid(),productId:p.id,date:inv.date,type:'sale',qty:it.qty,customerId:cust.id,invoiceId:inv.id,price:it.price,discount:it.discount||0,discountMode:it.discountMode==='percent'?'percent':'amount'});
+    }
+  });
+  if(draft.markPaid){
+    state.payments.push({id:uid(),customerId:cust.id,date:inv.date,amount:total,note:'Paid at billing',invoiceId:inv.id});
+  }
+  await saveState();
+  lastSavedInvoiceId=inv.id;
+  editingInvoiceId=null;
+  draft={customerId:'',newCustomerName:'',items:[],markPaid:false};
+  render();
+}
+
+async function saveEntry(){
+  if(editingInvoiceId){ await updateExistingInvoice(); return; }
+  const custInput = document.getElementById('custInput');
+  const custName = custInput.value.trim();
+  if(!custName || !draft.items.length) return;
+
+  const custMobile = document.getElementById('custMobileInput')?.value.trim() || '';
+  const cust = getOrCreateCustomer(custName, custMobile);
+  const invoiceItems = draft.items.map(it => {
+    const prod = it.productId
+      ? (state.products.find(p=>p.id===it.productId) || getOrCreateProduct(it.productName))
+      : getOrCreateProduct(it.productName, 0, true);
+    state.priceMemory[priceKey(cust.id, prod.id)] = it.price;
+    return { productId: prod.id, productName: prod.name, qty: it.qty, price: it.price, discount: it.discount||0, discountMode:it.discountMode==='percent'?'percent':'amount' };
+  });
+  const total = invoiceItems.reduce((s,it)=>s+it.qty*Math.max(0,it.price-discountAmount(it)),0);
+  const invoice = { id: uid(), customerId: cust.id, date: todayISO(), items: invoiceItems, total, paidNow: draft.markPaid ? total : 0, company: Object.assign({},state.settings||{}) };
+  state.invoices.push(invoice);
+  invoiceItems.forEach(it=>{
+    const p = state.products.find(x=>x.id===it.productId);
+    if(p){
+      if(typeof p.stockQty !== 'number') p.stockQty = 0;
+      p.stockQty -= Number(it.qty)||0;
+      state.stockMoves.push({id:uid(), productId:p.id, date:invoice.date, type:'sale', qty:Number(it.qty)||0, customerId:cust.id, invoiceId:invoice.id, price:Number(it.price)||0, discount:Number(it.discount)||0,discountMode:it.discountMode==='percent'?'percent':'amount'});
+    }
+  });
+
+  if(draft.markPaid){
+    state.payments.push({ id: uid(), customerId: cust.id, date: todayISO(), amount: total, note: 'Paid at billing', invoiceId: invoice.id });
+  }
+
+  await saveState();
+  lastSavedInvoiceId = invoice.id;
+  draft = { customerId: '', newCustomerName: '', items: [], markPaid: false };
+  render();
+}
+
+/* ---------------- paragraph add (local parsing, no network needed) ---------------- */
+// Use delegated click handling so the button keeps working after the entry screen
+// is rebuilt. Capture phase also prevents unrelated handlers from swallowing it.
+if(!window.__khataAddItemsClickBound){
+  window.__khataAddItemsClickBound = true;
+  document.addEventListener('click', (event)=>{
+    const button = event.target && event.target.closest ? event.target.closest('#aiBtn') : null;
+    if(!button) return;
+    event.preventDefault();
+    lastSavedInvoiceId = null;
+    try {
+      runParagraphAdd();
+    } catch(error) {
+      console.error('Add items failed:', error);
+      const status = document.getElementById('aiStatus');
+      if(status){
+        status.textContent = 'Could not add items: ' + (error && error.message ? error.message : 'Unknown error') + '. Please try again.';
+        status.className = 'ai-status err';
+      } else {
+        alert('Could not add items. Please refresh the Khata page and try again.');
+      }
+    }
+  }, true);
+}
+
+function runParagraphAdd(){
+  // Defensive guard: never let a null state prevent the Add items action.
+  if(!state || typeof state !== 'object' || Array.isArray(state)) state = seedState();
+  if(!Array.isArray(state.products)) state.products=[];
+  if(!Array.isArray(state.customers)) state.customers=[];
+  state.customers = state.customers.filter(c => c && typeof c === 'object');
+  if(!Array.isArray(state.invoices)) state.invoices=[];
+  if(!Array.isArray(state.payments)) state.payments=[];
+  if(!state.priceMemory || typeof state.priceMemory !== 'object') state.priceMemory={};
+  if(!Array.isArray(state.stockMoves)) state.stockMoves=[];
+  const input = document.getElementById('aiInput');
+  const status = document.getElementById('aiStatus');
+  if(!input){ throw new Error('Item text box was not found. Please reopen the New entry tab.'); }
+  const lines = input.value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length){
+    if(status){ status.textContent='Paste at least one item, one item per line.'; status.className='ai-status err'; }
+    return;
+  }
+
+  const custName = document.getElementById('custInput')?.value.trim() || '';
+  const cust = custName ? findCustomerByName(custName) : null;
+  let added = 0, missingPrice = 0, skipped = 0, matchesFound = 0;
+
+  lines.forEach(line => {
+    const parsed = parseItemLine(line);
+    if(!parsed || !parsed.name){ skipped++; return; }
+
+    const candidate = findMatchCandidate(parsed.name);
+    if(candidate){
+      queueMatch(parsed.name, parsed.qty || 1, parsed.price, cust, candidate, 'paragraph', parsed.discount || 0, parsed.discountMode || 'amount');
+      matchesFound++;
+      return;
+    }
+
+    const item = buildDraftItem(parsed.name, parsed.qty || 1, parsed.price, cust, null, '', parsed.discount || 0, false, parsed.discountMode || 'amount');
+    if(!item){ skipped++; return; }
+    if(item.note && item.note.includes('price not stated')) missingPrice++;
+    draft.items.push(item);
+    added++;
+  });
+
+  input.value = '';
+  render();
+
+  const st = document.getElementById('aiStatus');
+  if(st){
+    let msg = added ? `Added ${added} item(s).` : '';
+    if(matchesFound) msg += `${msg ? ' ' : ''}${matchesFound} inventory match(es) need confirmation above.`;
+    if(missingPrice) msg += ` ${missingPrice} need a price — see the notes under each item.`;
+    if(skipped) msg += ` ${skipped} line(s) skipped.`;
+    st.textContent = msg || 'Nothing readable in that text.';
+    st.className = 'ai-status ' + (matchesFound ? '' : (added && !missingPrice ? 'ok' : (missingPrice ? 'err' : '')));
+  }
+}
+
+/* ---------------- PWA install ---------------- */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.style.display = 'inline-flex';
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.style.display = 'none';
+});
+async function installKhataApp(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch(e) {}
+    deferredInstallPrompt = null;
+    const btn=document.getElementById('installAppBtn');
+    if(btn) btn.style.display='none';
+    return;
+  }
+  if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone){
+    alert('Khata is already installed as an app.');
+    return;
+  }
+  alert('To install Khata: open this HTTPS Khata link in Chrome, tap ⋮, then choose “Add to Home screen” or “Install app”. If you opened the HTML file directly from Downloads, first upload the Khata folder to an HTTPS host such as Netlify.');
+}
+
+/* ---------------- keyboard shortcuts ---------------- */
+document.addEventListener('keydown', async (e)=>{
+  if(!e.ctrlKey || e.altKey || e.metaKey) return;
+  const key=e.key.toLowerCase();
+  if(key==='s'){
+    e.preventDefault();
+    const saveBtn=document.getElementById('saveEntryBtn');
+    if(saveBtn && !saveBtn.disabled){ await saveEntry(); }
+  } else if(key==='n'){
+    e.preventDefault();
+    editingInvoiceId=null; pendingMatches=[]; lastSavedInvoiceId=null;
+    draft={customerId:'',newCustomerName:'',items:[],markPaid:false};
+    ui.activeTab='entry'; ui.selectedCustomerId=null; render();
+  }
+});
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  const {data}=await supabaseClient.auth.getSession();
+  currentUser=data.session?.user || null;
+  const signIn=document.getElementById('authSignIn'), signUp=document.getElementById('authSignUp');
+  if(signIn) signIn.onclick=authenticate; if(signUp) signUp.onclick=createAccount;
+  const logout=document.getElementById('logoutBtn');
+  if(logout) logout.onclick=async()=>{ await supabaseClient.auth.signOut(); currentUser=null; showAuthGate('Signed out.'); };
+  if(currentUser) await startPrivateApp(); else showAuthGate();
+  const btn=document.getElementById('installAppBtn');
+  if(btn){ btn.onclick=installKhataApp; if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) btn.style.display='none'; }
+  supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
+    currentUser=session?.user||null;
+    if(currentUser && document.getElementById('appShell')?.style.display==='none') await startPrivateApp();
+  });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA service worker registration failed:', err));
+  });
+}
+</script>
+</div>
+
+
+
+<script>
+/* Reliable sidebar navigation fallback */
+(function(){
+  if(window.__khataSidebarNavigationInstalled) return;
+  window.__khataSidebarNavigationInstalled = true;
+  document.addEventListener('click', function(event){
+    const button = event.target && event.target.closest ? event.target.closest('.tab-btn[data-tab]') : null;
+    if(!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof ui === 'undefined' || typeof render !== 'function') return;
+    const requestedTab = button.getAttribute('data-tab');
+    if(!['entry','ledger','products','bank','settings'].includes(requestedTab)) return;
+    ui.activeTab = requestedTab;
+    ui.selectedCustomerId = null;
+    try {
+      render();
+    } catch(error) {
+      console.error('Sidebar navigation failed:', error);
+      const area = document.getElementById('paperWrap');
+      if(area) area.innerHTML = '<div class="card"><strong>Could not open this section.</strong><div class="hint" style="margin-top:8px;">' + String(error && error.message || error) + '</div></div>';
+    }
+  }, true);
+})();
+</script>
+
+</body></html>
